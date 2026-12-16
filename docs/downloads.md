@@ -10,9 +10,9 @@ APK подписан тестовым ключом. Если загрузка AP
 
 ## Windows
 
-[Установщик Windows x64][windows]
+[Kumo Flow Chromium 1.4 Preview · Windows x64][windows]
 
-Откройте установщик один раз и выберите папку для Kumo Flow. После установки запускайте браузер с ярлыка на рабочем столе. Установщик без цифровой подписи издателя. Профиль хранится в каталоге данных пользователя.
+Выберите папку установки. Запускайте **Kumo Flow Chromium** с рабочего стола. У версии 1.4 отдельный профиль и штатный менеджер расширений Chromium. Установщик без подписи издателя, автообновления нет.
 
 ## Chrome
 
@@ -20,14 +20,14 @@ APK подписан тестовым ключом. Если загрузка AP
 
 ## Preview
 
-[Автономная стартовая страница][preview]. Сайты открываются в вашем браузере. Встроенный мини-плеер относится к версии Windows.
+[Автономная стартовая страница][preview]. Сайты открываются в вашем браузере.
 
 ## SHA-256
 
 [Контрольные суммы выпуска][hashes] позволяют проверить целостность скачанных файлов.
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
-[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Setup-x64.exe
+[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html

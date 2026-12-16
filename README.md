@@ -2,19 +2,19 @@
 
 <img src="docs/cover.png" width="100%" alt="Kumo Flow — браузер с живым облаком. Windows, Android и новая вкладка для Chrome">
 
-[English](README.en.md)　·　[Галерея](#галерея)　·　[Конфиденциальность](PRIVACY.md)　·　[Версия 1.3](CHANGELOG.md)
+[English](README.en.md)　·　[Галерея](#галерея)　·　[Конфиденциальность](PRIVACY.md)　·　[Версия 1.4](CHANGELOG.md)
 
 ## Скачать Kumo Flow
 
-[![Скачать на Android](docs/android.png)][android] [![Скачать установщик Windows x64](docs/windows.png)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
+[![Скачать на Android](docs/android.png)][android] [![Скачать Kumo Flow Chromium 1.4 для Windows x64](docs/windows-chromium.svg)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
 
 [Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
 
-Android 8+　·　Windows x64, установщик　·　Chrome для компьютера
+Android 8+　·　Windows x64 · Chromium 159　·　Chrome для компьютера
 
 </div>
 
-В центре новой вкладки медленно вращается облако из 9 860 точек. Под ним движется тонкая волна. Когда хочется тишины, анимацию можно остановить одним нажатием. Режим **«Фокус»** прячет вкладки, часы и ярлыки, оставляя перед глазами только облако и поиск.
+В центре новой вкладки медленно вращается облако из 9 860 точек. Под ним движется тонкая волна. Когда хочется тишины, анимацию можно остановить одним нажатием. Режим **«Фокус»** прячет часы и ярлыки, оставляя перед глазами только облако и поиск.
 
 ![Переход от стартовой страницы к режиму «Фокус»](docs/flow.gif)
 
@@ -45,22 +45,18 @@ Android 8+　·　Windows x64, установщик　·　Chrome для ком�
 
 **Своё оформление.** Серебро, лёд, сирень или янтарь задают оттенок волны и кнопок. Можно выбрать объёмное или плоское облако, скрыть волну и добавить любимые сайты под поисковой строкой.
 
-**Всё под рукой.** В Windows сочетание **Ctrl + K** открывает поиск по командам, вкладкам, любимым сайтам и истории, когда фокус находится в панели Kumo.
-
-[![Команды браузера](docs/commands.png)](docs/commands.png)
-
-[Главная](docs/home.png)　·　[Фокус](docs/focus.png)　·　[Настройки](docs/settings.png)　·　[Оформление](docs/colors.png)　·　[Новая вкладка Chrome](docs/chrome.png)
+**Поиск в цветах Kumo.** В Windows откройте настройки новой вкладки и включите «Единая тема поиска». Цвет ссылок зависит от выбранного акцента. Оформление отдельных элементов зависит от сайта.
 
 ## Чем отличаются версии
 
-- **Windows** — при установке выберите папку. Для запуска используйте ярлык **Kumo Flow** на рабочем столе. Экспериментальный мини-плеер переносит воспроизводимый ролик YouTube в маленькое окно при переходе на другую вкладку.
+- **[Windows x64 · Chromium 1.4 Preview][windows]** — установите браузер и откройте ярлык **Kumo Flow Chromium**. Вкладки, настройки и расширения работают в Chromium. У версии 1.4 отдельный профиль. Данные из Kumo 1.3 автоматически не переносятся.
 - **Android** — браузер на системном WebView. APK подписан тестовым ключом. Для обновления нужна совпадающая подпись. Перед передачей снимка другому приложению Kumo показывает запрос подтверждения.
 - **Chrome** — расширение новой вкладки. Управление вкладками и панель браузера остаются у Chrome.
 
-> **Ранняя версия.** Профили устройств не синхронизируются. В приложениях нет приватного режима и автоматического обновления. Windows EXE не подписан сертификатом издателя. На скриншотах показан интерфейс версии 1.3 в Chromium.
+> **Предварительная версия для Windows.** Установщик без подписи издателя. Автоматического обновления нет. Android, расширение Chrome и иллюстрации остались от версии 1.3. [Подробнее о Chromium](kumo/README.md).
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
-[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Setup-x64.exe
+[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html

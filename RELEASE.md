@@ -1,19 +1,15 @@
-# Kumo Flow 1.3.0 · Живое облако
+# Kumo Flow 1.4 · Chromium для Windows
 
-Чёрная стартовая страница с точечными часами, анимированным облаком и девятью вариантами поиска. Доступны версии для Windows x64, Android 8+ и расширение новой вкладки Chrome.
+**[Скачать установщик Windows x64](https://github.com/FilyaNika/kumo-browser/releases/download/v1.4.0/Kumo-Chromium-Setup-x64.exe)**
 
-## Скачать
+В Windows теперь используется полноценный Chromium 159 с собственной панелью вкладок, настройками и менеджером расширений. На новой вкладке Kumo можно включить общую тёмную тему для девяти поисковых сервисов.
 
-- **KumoFlow-Android.apk** — приложение Android. Если браузер не сохраняет APK, в **KumoFlow-Android.zip** лежит тот же файл.
-- **KumoFlow-Setup-x64.exe** — установщик Windows с выбором папки и ярлыком на рабочем столе, без цифровой подписи издателя.
-- **KumoFlow-Chrome.zip** — расширение новой вкладки для Chrome на компьютере.
-- **KumoFlow-Preview.html** — автономный просмотр интерфейса.
-- **SHA256SUMS.txt** — контрольные суммы всех пяти загрузок.
+Выберите папку и откройте ярлык **Kumo Flow Chromium**. Прежняя версия 1.3 запускается другим ярлыком. Данные между профилями автоматически не переносятся.
 
-## Что нового
+Это предварительная сборка для Windows без цифровой подписи издателя и автоматических обновлений. Совместимость с конкретными расширениями зависит от магазина и самого расширения.
 
-Лупа открывает режим ИИ Google, а Enter сохраняет поиск через выбранный сервис. В мобильной версии появилась панель поиска по изображению, выбор фото и запрос подтверждения перед передачей снимка. В настройках Android отображаются версия WebView и отпечаток сертификата.
+### Другие загрузки
 
-## Известные ограничения
-
-Ранняя версия без приватного режима и автоматических обновлений. Мини-плеер YouTube экспериментальный. Для голосового ввода, режима ИИ и Google Lens нужны доступные на устройстве службы. Интерфейс и сценарии проверены в Chromium. Полная проверка на Windows и физическом Android-устройстве ещё не проводилась.
+- [Android APK](https://github.com/FilyaNika/kumo-browser/releases/download/v1.4.0/KumoFlow-Android.apk) · [Android ZIP](https://github.com/FilyaNika/kumo-browser/releases/download/v1.4.0/KumoFlow-Android.zip) — версия 1.3 с тестовой подписью.
+- [Расширение для Chrome](https://github.com/FilyaNika/kumo-browser/releases/download/v1.4.0/KumoFlow-Chrome.zip) · [Демо HTML](https://github.com/FilyaNika/kumo-browser/releases/download/v1.4.0/KumoFlow-Preview.html) — версия 1.3 без изменений.
+- [Контрольные суммы SHA-256](https://github.com/FilyaNika/kumo-browser/releases/download/v1.4.0/SHA256SUMS.txt)

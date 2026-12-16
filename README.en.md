@@ -8,7 +8,7 @@ A monochrome browser with a moving point cloud and a quiet focus mode.
 
 [Русский](README.md)　·　Windows x64　·　Android 8+　·　Chrome new tab
 
-[![Download Android](docs/android.png)][android] [![Download Windows x64 installer](docs/windows.png)][windows] [![Download Chrome extension](docs/extension.png)][chrome]
+[![Download Android](docs/android.png)][android] [![Download Kumo Flow Chromium 1.4 for Windows x64](docs/windows-chromium.svg)][windows] [![Download Chrome extension](docs/extension.png)][chrome]
 
 [Release notes](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android ZIP][androidzip]　·　[HTML preview][preview]　·　[Checksums][hashes]
 
@@ -30,16 +30,16 @@ Try `!yt jazz in tokyo`, `!gh rust graphics` or `!wiki aurora` to change the des
 
 ## Make it yours
 
-Choose a silver, ice, lilac or amber accent, add favorite sites and pause the animation. Focus mode hides the tabs, clock and shortcuts. The desktop command palette searches tabs, bookmarks and history when the Kumo interface has focus.
+Choose a silver, ice, lilac or amber accent, add favorite sites and pause the animation. Focus mode hides the clock and shortcuts. The Windows preview can apply your accent to search results.
 
-- **Windows** runs Chromium through Electron. The automatic floating YouTube player is experimental. Choose an installation folder and launch Kumo Flow from the desktop shortcut. The installer is unsigned.
+- **[Windows x64 · Chromium 1.4 Preview][windows]** includes Chromium 159 with native settings and extensions. Launch **Kumo Flow Chromium** from the desktop shortcut. It has a separate profile and does not import data from 1.3. The installer is unsigned and has no automatic updater.
 - **Android** uses Android System WebView. The APK uses a test signing key. An in-place update requires the same signing key.
 - **Chrome** gets a new tab page while keeping its familiar browser controls.
 
-This early release has a Russian interface, local profiles, no private mode and no automatic app updates. Screenshots show the UI rendered in Chromium. Search providers receive your queries. Kumo stores up to 100 recent addresses locally. [Privacy details in Russian](PRIVACY.md).
+Android, the standalone Chrome extension and screenshots are from 1.3. The interface is in Russian. [Privacy details in Russian](PRIVACY.md).
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
-[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Setup-x64.exe
+[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html
