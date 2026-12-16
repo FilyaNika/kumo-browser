@@ -1,0 +1,28 @@
+@media (forced-colors:none){
+html[data-kumo=on] {
+ color-scheme:dark!important;scrollbar-color:#414145 #060606;
+ --color-canvas-default:#000;--bgColor-default:#000;--bgColor-muted:#101010;
+ --fgColor-default:#f4f4f4;--fgColor-muted:#b1b1b6;--borderColor-default:#27272a;
+ --yt-spec-base-background:#000;--yt-spec-text-primary:#fff;--yt-spec-text-secondary:#bbb;
+ --background-color-base:#000;--color-base:#eee;--color-progressive:var(--k-accent);
+}
+html[data-kumo=on],html[data-kumo=on] :is(body,main,header,footer,#main,#cnt,#rcnt,#center_col,#searchform,#search,#hdtb,#appbar,#top_nav,#fbar,#b_content,#b_header,#b_results,#b_results>li,.b_algo,.b_ans,.serp-header,.serp-list,.serp-item,.page-layout,.results,.results--main,.header-wrap,.header,.mw-page-container,.mw-body,ytd-app,ytd-search,ytd-masthead,#masthead-container,[role=main],[role=banner],[role=navigation]){
+ background-color:#000!important;color:#f0f0f2!important;border-color:#26262a!important
+}
+html[data-kumo=on] :is(.RNNXgb,.aajZCb,.UUbT9,.gLFyf,.sfbg,.b_searchboxForm,.b_searchbox,.search2__input,.mini-suggest,.searchbox,.search__input,[role=searchbox],[role=listbox],input[type=search],input[name=q],textarea[name=q],input[name=text],input[name=search]){
+ background-color:#141414!important;color:#fafafa!important;border-color:#303034!important;caret-color:var(--k-accent)!important
+}
+html[data-kumo=on] :is(.RNNXgb,.b_searchboxForm,.searchbox){border-radius:26px!important;box-shadow:0 0 0 1px #303034!important}
+html[data-kumo=on] :is(.kp-wholepage,.b_entityTP,.b_ans .b_factrow,.related-searches,.c-tip,.kp-blk,.xpdopen,.xpdclose,.Ww4FFb,.MjjYud .g,.snippet,.result,.result__body,.Organic,.Card,[role=dialog],[role=menu]){
+ background-color:#0c0c0c!important;color:#eee!important;border-color:#272729!important
+}
+html[data-kumo=on] :is(p,cite,.VwiC3b,.IsZvec,.byrV5b,.yXK7lf,.b_caption,.OrganicText,.result__snippet,.snippet-description,.mw-search-result-data,[role=option]){
+ color:#c2c2c8!important
+}
+html[data-kumo=on] :is(a:link:not([role=button]),a:link h3,a:link h2,.LC20lb,.OrganicTitle-Link,.result__a,#video-title){
+ color:var(--k-accent,#e1e6f0)!important
+}
+html[data-kumo=on] :is(a:visited:not([role=button]),a:visited h3){color:#b4a9cf!important}
+html[data-kumo=on] a:not([role=button]):hover{text-decoration:underline!important;text-underline-offset:3px}
+html[data-kumo=on] :focus-visible{outline:2px solid var(--k-accent,#eee)!important;outline-offset:2px}
+}

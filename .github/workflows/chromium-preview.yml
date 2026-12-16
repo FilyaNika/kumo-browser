@@ -1,0 +1,48 @@
+name: Kumo Chromium Windows preview
+on:
+  push:
+    branches: [chromium-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: kumo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Chromium x64
+        run: |
+          curl.exe -fLsS --retry 2 -o chrome.7z https://github.com/Hibbiki/chromium-win64/releases/download/v159.0.8154.59-r1739869/chrome.7z
+          if ((Get-FileHash chrome.7z).Hash -ne '3727dc7b3a9f2829264d7ef4c6e312140ee9503027e7696f13d1d3cf2b00be97') { throw 'Checksum mismatch' }
+          7z x chrome.7z -bso0
+          Copy-Item ../build/icon.ico icon.ico
+          node prepare.cjs
+          node --check extension/nova.js
+          node --check extension/search.js
+          npm install --prefix . --no-save --ignore-scripts playwright-core@1.56.1
+      - name: Test full Chromium, new tab, nine search fixtures and theme toggle
+        run: node smoke.cjs "$PWD"
+      - name: Build and verify Windows installer
+        run: |
+          choco install nsis -y --no-progress
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" -INPUTCHARSET UTF8 -V2 setup.nsi
+          $dest = "$env:RUNNER_TEMP\Preview Test\Kumo Flow Chromium"
+          $p = Start-Process .\Kumo-Chromium-Setup-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {throw 'Install failed'}
+          $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\Kumo Flow Chromium.lnk")
+          if ($lnk.TargetPath -ne "$dest\Chrome-bin\chrome.exe" -or !$lnk.Arguments.Contains("--load-extension=") -or !(Test-Path "$dest\extension\manifest.json")) {throw 'Invalid installation'}
+          Write-Host "Shortcut OK $($lnk.TargetPath) $($lnk.Arguments)"
+          node smoke.cjs "$dest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kumo-Chromium-Preview
+          path: kumo/Kumo-Chromium-Setup-x64.exe
+          compression-level: 0
