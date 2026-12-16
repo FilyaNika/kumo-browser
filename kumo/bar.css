@@ -9,3 +9,8 @@ body.start .field,body.start #links button i,body.start footer button,body.start
 body.start .field:focus-within{border-color:#888!important;box-shadow:none}
 body.start :is(header,main,footer){background-color:#000}
 body.start #links button:hover i,body.start footer button:hover{background:#181818!important}
+
+body.start :is(button,input,#kumo-tools button,#links a,#links span,.field,dialog){color:#fff!important}
+body.start input::placeholder{color:#fff;opacity:1}
+body.start input:focus{outline:none!important;box-shadow:none!important}
+body.start .field:focus-within{border-color:#555!important}

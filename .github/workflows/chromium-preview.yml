@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [kumo-window-15]
+    branches: [browser-171]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
@@ -30,6 +30,8 @@ jobs:
           if ($LASTEXITCODE) {throw 'Window setup failed'}
           ./kumo-window.exe
           if ($LASTEXITCODE) {throw 'Preferences failed'}
+          go build -trimpath -ldflags "-H=windowsgui" -o "Kumo Browser.exe" launcher.go
+          if ($LASTEXITCODE) {throw 'Launcher failed'}
           node prepare.cjs
           node --check extension/nova.js
           node --check extension/search.js
@@ -49,13 +51,25 @@ jobs:
           $p = Start-Process .\Kumo-Chromium-Setup-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
           if ($p.ExitCode -ne 0) {throw 'Install failed'}
           $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\Kumo Flow Chromium.lnk")
-          if ($lnk.TargetPath -ne "$dest\Chrome-bin\chrome.exe" -or !$lnk.Arguments.Contains("--load-extension=") -or !(Test-Path "$dest\extension\manifest.json")) {throw 'Invalid installation'}
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\Kumo Browser.lnk")
+          if ($lnk.TargetPath -ne "$dest\Kumo Browser.exe" -or $lnk.Arguments -or !(Test-Path "$dest\extension\manifest.json")) {throw 'Invalid installation'}
           Write-Host "Shortcut OK $($lnk.TargetPath) $($lnk.Arguments)"
+          if (!(Test-Path "$dest\Kumo Browser.exe")) {throw 'Missing launcher'}
+          foreach ($round in 1,2) {
+            Start-Process "$desktop\Kumo Browser.lnk"
+            Start-Sleep 8
+            $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
+            if (!$window) {throw 'No Chromium window'}
+            Write-Host "Launch $round title $($window.MainWindowTitle)"
+            if ($window.MainWindowTitle -notlike '*Kumo*') { throw 'Kumo start page missing' }
+            $window.CloseMainWindow() | Out-Null
+            Start-Sleep 4
+            if (!$window.HasExited) {throw 'Still running'}
+          }
           node smoke.cjs "$dest"
           if ($LASTEXITCODE) {throw "Installed browser test failed"}
       - uses: actions/upload-artifact@v4
         with:
-          name: Kumo-Window-15
+          name: Kumo-Window-17
           path: kumo/Kumo-Chromium-Setup-x64.exe
           compression-level: 0

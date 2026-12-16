@@ -6,7 +6,7 @@ async function run(){
  const c=await chromium.launchPersistentContext(process.env.LOCALAPPDATA+'\\KumoFlowChromium\\Profile',{
   executablePath:path.join(root,'Chrome-bin','chrome.exe'),
   headless:false,ignoreDefaultArgs:['--disable-extensions','--disable-component-extensions-with-background-pages'],
-  chromiumSandbox:true,args:['--load-extension='+ext+','+path.join(root,'amoled'),'--no-first-run','--no-default-browser-check','--force-dark-mode']
+  chromiumSandbox:true,args:['--load-extension='+ext,'--no-first-run','--no-default-browser-check','--force-dark-mode']
  })
  try{
   const p=await c.newPage()
@@ -46,14 +46,14 @@ async function run(){
   console.log('Settings',await q.title())
   await q.goto('chrome://extensions/')
   console.log('Extensions',await q.title())
-  await q.route('https://**/*',r=>r.fulfill({contentType:'text/html',body:'<body><section style="position:fixed;inset:0 auto 0 0;width:64px;background:#283849"></section><aside style="background:#283849">Menu</aside><input name="q"><main><img style="background:rgb(200, 50, 90)"><a href="/abc">Kumo</a></main></body>'}))
+  await q.route('https://**/*',r=>r.fulfill({contentType:'text/html',body:'<body><section style="position:fixed;inset:0 auto 0 0;width:64px;background:#283849"></section><aside style="background:#283849">Menu</aside><div role="search"><textarea style="color:#aff" name="q"></textarea></div><div style="background:#59f" id="ai"><div><div><div role="textbox" contenteditable="true">AI</div></div></div></div><input name="q"><main><img style="background:rgb(200, 50, 90)"><a href="/abc">Kumo</a></main></body>'}))
   for(const url of ['www.google.com/search?q=t','yandex.ru/search/?text=t','www.bing.com/search?q=t','duckduckgo.com/?q=t','search.brave.com/search?q=t','www.ecosia.org/search?q=t','www.youtube.com/results?search_query=t','github.com/search?q=t','ru.wikipedia.org/wiki/Special:Search?search=t']){
    await q.goto('https://'+url)
    await q.waitForSelector('html[data-kumo=on]',{state:'attached'})
    assert.equal(await q.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(0, 0, 0)')
    assert.deepEqual(await q.evaluate(()=>[...document.querySelectorAll('aside,input,img')].map(e=>getComputedStyle(e).backgroundColor)),['rgb(0, 0, 0)','rgb(0, 0, 0)','rgb(200, 50, 90)'])
    if(url.startsWith('www.google.')){
-    await q.waitForSelector('section[data-kumo-rail]',{timeout:4000})
+    await q.locator('textarea').focus();assert.deepEqual(await q.locator('textarea').evaluate(n=>[getComputedStyle(n).color,getComputedStyle(n).outlineStyle]),['rgb(255, 255, 255)','none']);assert.equal(await q.locator('#ai').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(0, 0, 0)');await q.waitForSelector('section[data-kumo-rail]',{timeout:4000})
     assert.equal(await q.locator('section').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)')
    }
    console.log('Theme fixture OK',url)
@@ -63,6 +63,7 @@ async function run(){
   await q.goto('https://github.com/FilyaNika/kumo-browser')
   assert.equal(await q.locator('[data-kumo]').count(),0)
   console.log('Off switch OK')
+  await p.getByText("Единая тема поиска",{exact:false}).click()
   try{
    const s=await c.newPage()
    await s.goto('https://chromewebstore.google.com/detail/funpay-tools/pibmnjjfpojnakckilflcboodkndkibb?hl=en',{waitUntil:'domcontentloaded',timeout:20000})
