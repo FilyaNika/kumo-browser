@@ -34,5 +34,5 @@ function walk(folder){
  }
  lines.push('RMDir "$INSTDIR\\'+folder.replaceAll('/','\\')+'"')
 }
-walk('Chrome-bin');walk('extension')
+walk('Chrome-bin');walk('extension');walk('amoled')
 fs.writeFileSync('remove.nsh',lines.join('\n'))

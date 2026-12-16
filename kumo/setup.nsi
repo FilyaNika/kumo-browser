@@ -18,7 +18,7 @@ SetCompressor /SOLID zlib
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Russian"
-!define ARGS '--user-data-dir="$LOCALAPPDATA\KumoFlowChromium\Profile" --load-extension="$INSTDIR\extension" --no-first-run --no-default-browser-check --force-dark-mode'
+!define ARGS '--user-data-dir="$LOCALAPPDATA\KumoFlowChromium\Profile" --load-extension="$INSTDIR\extension,$INSTDIR\amoled" --no-first-run --no-default-browser-check --force-dark-mode'
 Function Launch
   ExecShell "open" "$DESKTOP\Kumo Flow Chromium.lnk"
 FunctionEnd
@@ -40,6 +40,7 @@ Section
   File "NOTICE.txt"
   File /r "Chrome-bin"
   File /r "extension"
+  File /r "amoled"
   InitPluginsDir
   File /oname=$PLUGINSDIR\kumo-window.exe "kumo-window.exe"
   nsExec::ExecToLog '"$PLUGINSDIR\kumo-window.exe"'

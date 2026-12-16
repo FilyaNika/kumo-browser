@@ -15,9 +15,10 @@
   if(!el)return
   if(scope()&&state.unified!==false){
    el.setAttribute('data-kumo','on')
+   el.toggleAttribute('data-kumo-google',h.startsWith('www.google.'))
    el.style.setProperty('--k-accent','rgb('+(state.tint||'225,230,240')+')')
   }else{
-   el.removeAttribute('data-kumo');el.style.removeProperty('--k-accent')
+   el.removeAttribute('data-kumo');el.removeAttribute('data-kumo-google');el.style.removeProperty('--k-accent')
   }
  }
  if(!document.documentElement){

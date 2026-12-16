@@ -1,0 +1,135 @@
+{
+  "manifest_version": 3,
+  "name": "Kumo AMOLED",
+  "version": "1.5.0",
+  "theme": {
+    "colors": {
+      "frame": [
+        0,
+        0,
+        0
+      ],
+      "frame_inactive": [
+        0,
+        0,
+        0
+      ],
+      "frame_incognito": [
+        0,
+        0,
+        0
+      ],
+      "frame_incognito_inactive": [
+        0,
+        0,
+        0
+      ],
+      "toolbar": [
+        0,
+        0,
+        0
+      ],
+      "toolbar_button_icon": [
+        246,
+        246,
+        246
+      ],
+      "toolbar_text": [
+        246,
+        246,
+        246
+      ],
+      "toolbar_vertical_separator": [
+        48,
+        48,
+        48
+      ],
+      "tab_text": [
+        246,
+        246,
+        246
+      ],
+      "tab_background_text": [
+        162,
+        162,
+        162
+      ],
+      "tab_background_text_inactive": [
+        162,
+        162,
+        162
+      ],
+      "tab_background_text_incognito": [
+        162,
+        162,
+        162
+      ],
+      "tab_background_text_incognito_inactive": [
+        162,
+        162,
+        162
+      ],
+      "tab_background_separator": [
+        40,
+        40,
+        40
+      ],
+      "tab_selected": [
+        17,
+        17,
+        17
+      ],
+      "tab_selected_text": [
+        246,
+        246,
+        246
+      ],
+      "background_tab": [
+        0,
+        0,
+        0
+      ],
+      "background_tab_inactive": [
+        0,
+        0,
+        0
+      ],
+      "bookmark_text": [
+        246,
+        246,
+        246
+      ],
+      "omnibox_background": [
+        0,
+        0,
+        0
+      ],
+      "omnibox_text": [
+        246,
+        246,
+        246
+      ],
+      "ntp_background": [
+        0,
+        0,
+        0
+      ],
+      "ntp_text": [
+        246,
+        246,
+        246
+      ],
+      "ntp_link": [
+        246,
+        246,
+        246
+      ],
+      "button_background": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}
