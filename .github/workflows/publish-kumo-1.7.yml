@@ -1,0 +1,43 @@
+name: Publish Kumo 1.7
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kumo-1.7.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node kumo/test-start.cjs
+          node tools/downloads.cjs
+          git diff --exit-code -- README.md README.en.md docs/downloads.md
+      - name: Verify installer and previous platform packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17016572474/zip" > build.zip
+          echo "284c4696e4f80d3b4af5f386e2a5992b7ca390a2d1a3fbe10bdd77a91ac67aaa  build.zip" | sha256sum -c -
+          mkdir assets
+          unzip build.zip Kumo-Chromium-Setup-x64.exe -d assets
+          gh release download v1.6.2 -D assets -p 'KumoFlow-*'
+          cd assets
+          sha256sum -c - <<'HASHES'
+          04c1914c581464868461cbb97a7a8e10b896ccb9cc5639d2a5f5f60f8300fedd  KumoFlow-Android.apk
+          17f63599f1873452db9d8ac4a82a98aab0ac2b226b059ae02d4d2af171aa67de  KumoFlow-Android.zip
+          b7bd98268336caa0f3dc1722169deacc52b9b5a799f5d520811518249730c2fb  KumoFlow-Chrome.zip
+          fb282e8efd35b3b41ce07adad0d6a798683472b283ae4ab0faa71e47c4dd13cf  KumoFlow-Linux.deb
+          fa87743f00d5737437b87fcede3b05ec51e751a86a1e2b50ff9be00cdbe0f1d7  KumoFlow-Linux.tar.gz
+          HASHES
+          test "$(ls Kumo* | wc -l)" = 6
+          sha256sum Kumo* | tee SHA256SUMS.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.7.0 assets/* --target "$GITHUB_SHA" --latest --notes-file kumo/release-1.7.md --title "Kumo Browser 1.7 · Windows"
