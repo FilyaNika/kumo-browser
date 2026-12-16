@@ -38,6 +38,9 @@ async function run(){
    await s.goto('https://chromewebstore.google.com/detail/funpay-tools/pibmnjjfpojnakckilflcboodkndkibb?hl=en',{waitUntil:'domcontentloaded',timeout:20000})
    const btn=s.getByRole('button',{name:/Add to (Chrome|Chromium)/i}).first()
    await btn.waitFor({timeout:10000})
+   await btn.and(s.locator(':enabled:not([aria-disabled="true"])')).waitFor({timeout:20000}).catch(()=>{})
+   console.log('Store page',await s.title(),await btn.innerText(),await s.getByText(/switch to chrome|install google chrome/i).count())
+
    console.log('Store button enabled:',await btn.isEnabled())
   }catch{console.log('Store button could not be verified')}
  }finally{await c.close()}
