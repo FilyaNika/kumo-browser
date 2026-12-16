@@ -30,7 +30,7 @@ func main(){
   u,e:=url.Parse(arg)
   if e==nil && (u.Scheme=="http"||u.Scheme=="https") && u.Host!="" {args=append(args,u.String())}
  }
- if len(args)==defaults {args=append(args,"chrome://newtab/#kumo-start")}
+ if len(args)==defaults {args=append(args,"about:blank#kumo-start")}
  cmd:=exec.Command(filepath.Join(dir,"Chrome-bin","chrome.exe"),args...)
  cmd.Dir=dir
  if e:=cmd.Start();e!=nil{fail("Не удалось запустить встроенный Chromium.")}
