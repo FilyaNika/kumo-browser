@@ -6,11 +6,11 @@
 
 Чёрная стартовая страница, живое облако из 9 860 точек и поиск с короткими командами.
 
-[English](README.en.md)　·　[Что нового в 1.6](CHANGELOG.md)　·　[Конфиденциальность](PRIVACY.md)
+[English](README.en.md)　·　[Что нового в 1.6.1](CHANGELOG.md)　·　[Конфиденциальность](PRIVACY.md)
 
 [![Windows x64  ·  EXE](docs/get-windows.svg)][windows] [![Linux Debian  ·  DEB](docs/get-linux.svg)][linux] [![Android 8+  ·  APK](docs/get-android.svg)][android] [![Chrome Desktop  ·  ZIP](docs/get-chrome.svg)][chrome]
 
-[Linux в TAR.GZ][tar]　·　[Android в ZIP][androidzip]　·　[Демо 1.3 в HTML][preview]　·　[SHA-256][hashes]
+[Linux в TAR.GZ][tar]　·　[Android в ZIP][androidzip]　·　[SHA-256][hashes]
 
 </div>
 
@@ -20,10 +20,10 @@
 | --- | --- |
 | [Windows x64][windows] | Установщик 1.5 с Chromium 159, отдельным профилем и ярлыком Kumo Flow Chromium. Без подписи издателя и автообновления. |
 | [Linux][linux] | Kumo 1.6 запускает системный Chromium с отдельным профилем. Пакет Debian добавляет ярлык в меню приложений. Для других дистрибутивов есть [архив][tar]. Нужен обычный Chromium 120+ без Snap и Flatpak. |
-| [Android 8+][android] | Kumo AMOLED 1.6 на системном WebView. Вкладки, закладки, поиск по фото и плеер. Расширения Chrome недоступны. |
+| [Android 8+][android] | Kuma Browser 1.6.1 на системном WebView. Вкладки, закладки, поиск по фото и плеер. Расширения Chrome недоступны. |
 | [Chrome для ПК][chrome] | Расширение Kumo 1.5 для новой вкладки с боковой панелью. Рамка окна и адресная строка сохраняют тему Chrome. |
 
-> **Если у вас Android 1.3**, сохраните старое приложение. У новой тестовой сборки другая подпись и отдельный значок **Kumo AMOLED**. История, закладки и входы на сайты остаются в старом приложении.
+> **Если у вас Kumo 1.3 или 1.6 на Android**, сохраните старое приложение. У новой тестовой сборки другая подпись и отдельный значок **Kuma Browser**. История, закладки и входы на сайты остаются в старом приложении.
 
 ## Музыка и быстрый доступ
 
@@ -66,13 +66,12 @@
 <img src="docs/lens-android.png" width="31%" alt="Поиск по изображению">
 </div>
 
-[Все файлы релиза](docs/downloads.md) · [Предыдущие выпуски](https://github.com/FilyaNika/kumo-browser/releases)
+[Все файлы релиза](docs/downloads.md) · [Релиз на GitHub](https://github.com/FilyaNika/kumo-browser/releases)
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
-[preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html
 [hashes]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/SHA256SUMS.txt
 [linux]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Linux.deb
 [tar]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Linux.tar.gz

@@ -1,0 +1,55 @@
+name: Publish Kumo Flow 1.6.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kumo-1.6.1.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: publish-kumo-1-6
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate direct links
+        run: |
+          node tools/downloads.cjs
+          git diff --exit-code -- README.md README.en.md docs/downloads.md
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and verify Android launcher label
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          bash android/build.sh
+          mkdir assets
+          cp android/out/KumoFlow.apk assets/KumoFlow-Android.apk
+          cd assets
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging KumoFlow-Android.apk > ../labels.txt
+          grep -Fx "application-label:'Kuma Browser'" ../labels.txt
+          grep "versionName='1.6.1'" ../labels.txt
+          sha256sum KumoFlow-Android.apk > Android.sha256
+          zip KumoFlow-Android.zip KumoFlow-Android.apk Android.sha256
+          rm Android.sha256
+      - name: Preserve verified desktop downloads and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v1.6.0 -D assets -p Kumo-Chromium-Setup-x64.exe -p KumoFlow-Chrome.zip -p 'KumoFlow-Linux.*'
+          cd assets
+          sha256sum -c - <<'HASHES'
+          8456c88f48c13f67ab9d5aa4c51ced292f80e36a5f2e4e6cb7281afff15b43d8  Kumo-Chromium-Setup-x64.exe
+          b7bd98268336caa0f3dc1722169deacc52b9b5a799f5d520811518249730c2fb  KumoFlow-Chrome.zip
+          fb282e8efd35b3b41ce07adad0d6a798683472b283ae4ab0faa71e47c4dd13cf  KumoFlow-Linux.deb
+          fa87743f00d5737437b87fcede3b05ec51e751a86a1e2b50ff9be00cdbe0f1d7  KumoFlow-Linux.tar.gz
+          HASHES
+          sha256sum Kumo* > SHA256SUMS.txt
+          cd ..
+          gh release create v1.6.1 assets/* --target "$GITHUB_SHA" --latest --notes-file RELEASE.md --title "Kumo Flow 1.6.1 · Kuma Browser для Android"
