@@ -62,7 +62,16 @@ jobs:
             $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
             if (!$window) {throw 'No Chromium window'}
             Write-Host "Launch $round title $($window.MainWindowTitle)"
-            if ($window.MainWindowTitle -notlike '*Kumo*') { throw 'Kumo start page missing' }
+            if ($window.MainWindowTitle -notlike '*Kumo*') {
+              $window.CloseMainWindow() | Out-Null
+              Start-Sleep 4
+              Get-ChildItem "$profileDir" -Filter "*Preferences" | ForEach-Object {
+                $saved=Get-Content $_ -Raw | ConvertFrom-Json -AsHashtable
+                Write-Host "Overrides $($saved.extensions.chrome_url_overrides | ConvertTo-Json -Compress)"
+                foreach ($id in $saved.extensions.settings.Keys) {Write-Host "Extension $id $($saved.extensions.settings[$id].path)"}
+              }
+              throw 'Kumo start page missing'
+            }
             $window.CloseMainWindow() | Out-Null
             Start-Sleep 4
             if (!$window.HasExited) {throw 'Still running'}

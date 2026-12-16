@@ -3,7 +3,7 @@ fs.rmSync('extension',{recursive:true,force:true})
 fs.cpSync('../chrome','extension',{recursive:true})
 const manifest=JSON.parse(fs.readFileSync('extension/manifest.json'))
 const matches=require('./hosts.json').map(h=>'https://'+h+'/*')
-Object.assign(manifest,{version:'1.7.0',name:'Kumo Browser',permissions:['storage','sidePanel'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Flow'},background:{service_worker:'worker.js'},
+Object.assign(manifest,{version:'1.7.0',name:'Kumo Browser',permissions:['storage','sidePanel','tabs'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
  content_scripts:[{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
 fs.writeFileSync('extension/manifest.json',JSON.stringify(manifest,null,2))
 for(const file of ['search.css','search.js','bar.js','bar.css','panel.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
