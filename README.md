@@ -6,11 +6,11 @@
 
 ## Скачать Kumo Flow
 
-[![Скачать на Android](docs/android.png)][android] [![Скачать на Windows](docs/windows.png)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
+[![Скачать на Android](docs/android.png)][android] [![Скачать установщик Windows x64](docs/windows.png)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
 
-[Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
+[Windows без установки][portable]　·　[Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
 
-Android 8+　·　Windows x64, без установки　·　Chrome для компьютера
+Android 8+　·　Windows x64, установщик　·　Chrome для компьютера
 
 </div>
 
@@ -53,14 +53,15 @@ Android 8+　·　Windows x64, без установки　·　Chrome для к
 
 ## Чем отличаются версии
 
-- **Windows** — отдельный браузер на Chromium. Экспериментальный мини-плеер переносит воспроизводимый ролик YouTube в маленькое окно при переходе на другую вкладку.
+- **Windows** — при установке выберите папку. Для запуска используйте ярлык **Kumo Flow** на рабочем столе. Экспериментальный мини-плеер переносит воспроизводимый ролик YouTube в маленькое окно при переходе на другую вкладку.
 - **Android** — браузер на системном WebView. APK подписан тестовым ключом. Для обновления нужна совпадающая подпись. Перед передачей снимка другому приложению Kumo показывает запрос подтверждения.
 - **Chrome** — расширение новой вкладки. Управление вкладками и панель браузера остаются у Chrome.
 
 > **Ранняя версия.** Профили устройств не синхронизируются. В приложениях нет приватного режима и автоматического обновления. Windows EXE не подписан сертификатом издателя. На скриншотах показан интерфейс версии 1.3 в Chromium.
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
-[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Windows-x64.exe
+[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Setup-x64.exe
+[portable]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Windows-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html

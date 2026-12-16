@@ -39,7 +39,10 @@
     "nsis": {
       "artifactName": "KumoFlow-Setup-${version}-x64.exe",
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kumo Flow"
     },
     "portable": {
       "artifactName": "KumoFlow-Portable-${version}-x64.exe"
