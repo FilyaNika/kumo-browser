@@ -50,3 +50,9 @@ html[data-kumo-google] :is([role=tab][aria-selected=true],[aria-current=page]){b
 html[data-kumo-google] .RNNXgb{outline:1px solid #343434!important}
 html[data-kumo-google] :is(a[href*="accounts.google.com/ServiceLogin"],a[href*="accounts.google.com/SignOutOptions"]){background-color:#000!important;color:#fff!important;border:1px solid #444!important}
 }
+
+@media (forced-colors:none) {
+ html[data-kumo-google] [data-kumo-rail],html[data-kumo-google] [data-kumo-rail]>div {
+   background:#000!important;color:#eee!important;border-color:#292929!important
+ }
+}
