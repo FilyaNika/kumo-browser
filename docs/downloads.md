@@ -10,9 +10,9 @@ APK подписан тестовым ключом. Если загрузка AP
 
 ## Windows
 
-[Установщик Windows x64][windows] · [Версия без установки][portable]
+[Установщик Windows x64][windows]
 
-Откройте установщик один раз и выберите папку для Kumo Flow. После установки запускайте браузер с ярлыка на рабочем столе. Оба EXE без цифровой подписи издателя. Профиль хранится в каталоге данных пользователя.
+Откройте установщик один раз и выберите папку для Kumo Flow. После установки запускайте браузер с ярлыка на рабочем столе. Установщик без цифровой подписи издателя. Профиль хранится в каталоге данных пользователя.
 
 ## Chrome
 
@@ -28,7 +28,6 @@ APK подписан тестовым ключом. Если загрузка AP
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Setup-x64.exe
-[portable]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Windows-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html

@@ -8,7 +8,7 @@
 
 [![Скачать на Android](docs/android.png)][android] [![Скачать установщик Windows x64](docs/windows.png)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
 
-[Windows без установки][portable]　·　[Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
+[Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
 
 Android 8+　·　Windows x64, установщик　·　Chrome для компьютера
 
@@ -61,7 +61,6 @@ Android 8+　·　Windows x64, установщик　·　Chrome для ком�
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Setup-x64.exe
-[portable]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Windows-x64.exe
 [chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html

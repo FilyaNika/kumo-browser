@@ -1,0 +1,28 @@
+name: Retire portable download from v1.3.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/retire-portable.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the verified setup as the only Windows download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view v1.3.0 --json body,assets > release.json
+          jq -e '.assets[] | select(.name=="KumoFlow-Setup-x64.exe" and .size==121662825)' release.json
+          jq -e '.assets[] | select(.name=="KumoFlow-Windows-x64.exe" and .size==110737168)' release.json
+          gh release download v1.3.0 -p SHA256SUMS.txt -p KumoFlow-Setup-x64.exe
+          sha256sum --check --ignore-missing SHA256SUMS.txt
+          sed -i '/  KumoFlow-Windows-x64\.exe$/d' SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 5
+          jq -r .body release.json | sed '/KumoFlow-Windows-x64\.exe/d;s/всех шести загрузок/всех пяти загрузок/' > notes.md
+          gh release upload v1.3.0 SHA256SUMS.txt --clobber
+          gh release edit v1.3.0 --notes-file notes.md
+          gh release delete-asset v1.3.0 KumoFlow-Windows-x64.exe --yes
