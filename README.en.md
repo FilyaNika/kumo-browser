@@ -4,43 +4,32 @@
 
 # Kumo Flow
 
-A monochrome browser with a moving point cloud and a quiet focus mode.
+A black new tab with a moving cloud of 9,860 points, a dot clock and search shortcuts.
 
-[Русский](README.md)　·　Windows x64　·　Android 8+　·　Chrome new tab
+[Русский](README.md)　·　[Release files](docs/downloads.md)　·　[Privacy](PRIVACY.md)
 
-[![Download Android](docs/android.png)][android] [![Download Kumo Flow Chromium 1.5 for Windows x64](docs/windows-chromium.svg)][windows] [![Download Chrome extension](docs/extension.png)][chrome]
+[![Windows x64  ·  EXE](docs/get-windows.svg)][windows] [![Linux Debian  ·  DEB](docs/get-linux.svg)][linux] [![Android 8+  ·  APK](docs/get-android.svg)][android] [![Chrome Desktop  ·  ZIP](docs/get-chrome.svg)][chrome]
 
-[Release notes](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android ZIP][androidzip]　·　[HTML preview][preview]　·　[Checksums][hashes]
+[Linux archive][tar]　·　[Android ZIP][androidzip]　·　[HTML demo 1.3][preview]　·　[SHA-256][hashes]
 
 </div>
 
-![Kumo Flow start page and focus mode](docs/flow.gif)
+## Choose your edition
 
-## Start with a question
+- **[Linux 1.6][linux]** uses a separate profile with native system Chromium 120+. The Debian package includes an app menu entry. The [archive][tar] is for other distributions with a native Chromium package. Snap and Flatpak are unsupported.
+- **[Android 1.6][android]** uses Android System WebView on Android 8+. Chrome extensions are unavailable. This test-signed build installs as **Kumo AMOLED** alongside 1.3. Keep your old app to retain its data. There is no automatic migration.
+- **[Windows 1.5][windows]** includes Chromium 159, a dedicated profile and a desktop shortcut. The installer is unsigned and there are no automatic updates.
+- **[Chrome 1.5][chrome]** replaces the desktop new tab and adds a side panel. Chrome keeps its own window theme.
 
-Press Enter to use your preferred search engine. The sparkle button opens Google AI Mode where available. Voice input lets you review the transcript before sending it. On Android, the Lens menu offers a camera, a photo picker and Google image search.
+## Inside Kumo
 
-Try `!yt jazz in tokyo`, `!gh rust graphics` or `!wiki aurora` to change the destination of one search.
+The search theme applies black backgrounds to supported results pages while leaving images in color. Some site elements and Chromium controls may stay gray. Pause the cloud or use Focus to hide the clock and shortcuts.
 
-<div align="center">
-<img src="docs/mobile.png" width="31%" alt="Mobile preview">
-<img src="docs/colors.png" width="31%" alt="Appearance">
-<img src="docs/lens-android.png" width="31%" alt="Lens menu">
-</div>
+![Focus mode in the earlier 1.3 interface](docs/flow.gif)
 
-## Kumo AMOLED for Windows
+Press Enter for your default engine, or try `!yt jazz`, `!gh rust` and `!wiki aurora`. The star lens opens Google AI Mode where available. Voice and image search depend on your device and provider.
 
-The new tab has shortcuts to extensions, downloads, a local music player and a side panel. Keep the panel open to listen while you browse. Close Kumo before updating. Version 1.5 uses your existing Kumo Chromium 1.4 profile.
-
-## Make it yours
-
-Choose a silver, ice, lilac or amber accent, add favorite sites and pause the animation. Focus mode hides the clock and shortcuts. The Windows preview can apply your accent to search results.
-
-- **[Windows x64 · Chromium 1.5 Preview][windows]** includes Chromium 159 with native settings and extensions. Launch **Kumo Flow Chromium** from the desktop shortcut. It has a separate profile and does not import data from 1.3. The installer is unsigned and has no automatic updater.
-- **Android** uses Android System WebView. The APK uses a test signing key. An in-place update requires the same signing key.
-- **Chrome** gets a new tab page while keeping its familiar browser controls.
-
-Android, the standalone Chrome extension and screenshots are from 1.3. The interface is in Russian. [Privacy details in Russian](PRIVACY.md).
+On desktop, keep the side panel open to listen to a local playlist while switching tabs. On Android, tap the note to select a track and tap again for controls. The other shortcuts open system downloads and your saved sites.
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
@@ -48,3 +37,5 @@ Android, the standalone Chrome extension and screenshots are from 1.3. The inter
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html
 [hashes]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/SHA256SUMS.txt
+[linux]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Linux.deb
+[tar]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Linux.tar.gz

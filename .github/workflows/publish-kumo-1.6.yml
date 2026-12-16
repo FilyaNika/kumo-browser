@@ -1,0 +1,43 @@
+name: Publish Kumo Flow 1.6
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kumo-1.6.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: publish-kumo-1-6
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate direct links
+        run: |
+          node tools/downloads.cjs
+          git diff --exit-code -- README.md README.en.md docs/downloads.md
+      - name: Get tested platform packages and verify matching release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir assets
+          gh api repos/FilyaNika/kumo-browser/actions/artifacts/16986984292/zip > builds.zip
+          echo 'ef0b1b998d55ae5c549395030eb9b4a31a89139cac58e1f2ccc133d7e7009382  builds.zip' | sha256sum -c -
+          unzip builds.zip -d assets
+          gh release download v1.5.0 -D assets -p Kumo-Chromium-Setup-x64.exe -p KumoFlow-Preview.html
+          cd assets
+          for file in KumoFlow-{Linux.deb,Linux.tar.gz,Android.apk,Android.zip,Chrome.zip}; do test -s "$file"; done
+          sha256sum -c - <<'HASHES'
+          8456c88f48c13f67ab9d5aa4c51ced292f80e36a5f2e4e6cb7281afff15b43d8  Kumo-Chromium-Setup-x64.exe
+          1d01f8ae59a9851b25b42dd2ae6fbd27881d51e1ebba7f05dab816e82d96043a  KumoFlow-Preview.html
+          HASHES
+          sha256sum Kumo* > SHA256SUMS.txt
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.6.0 assets/* --target "$GITHUB_SHA" --latest --notes-file RELEASE.md --title "Kumo Flow 1.6 · Linux и Android"

@@ -1,15 +1,10 @@
-# Kumo Flow 1.5 · AMOLED для Windows
+# Kumo Flow 1.6 · Linux и Android
 
-**[Скачать установщик Windows x64](https://github.com/FilyaNika/kumo-browser/releases/download/v1.5.0/Kumo-Chromium-Setup-x64.exe)**
+- **Linux** — пакет Debian с ярлыком в меню и отдельный TAR.GZ. Для запуска нужен нативный Chromium 120+ без Snap и Flatpak. Профиль Kumo хранится отдельно.
+- **Android 8+** — чёрная тема новой вкладки и поиска, воспроизведение выбранного трека, системные загрузки и быстрые сайты. Браузер использует Android System WebView. Установите APK напрямую или распакуйте его из ZIP.
+- **Chrome для ПК** — в архиве теперь расширение 1.5 с темой поиска и боковой панелью.
+- **Windows x64** — прежний установщик 1.5 с Chromium 159 без подписи издателя и автообновления. HTML-демо показывает версию 1.3.
 
-Чёрная тема Kumo AMOLED объединяет рамку Chromium, новую вкладку и страницы поиска. Поле адреса остаётся тёмно-серым для контраста. На новой вкладке справа вверху появились расширения, загрузки, плеер и боковая панель. Выберите несколько локальных треков и слушайте их, пока панель открыта.
+**Важно для Android.** APK подписан тестовым ключом. Kumo AMOLED устанавливается рядом с Kumo Flow 1.3 без переноса данных. Сохраните старое приложение, если в нём остались нужные закладки. Для обновления поверх этой сборки потребуется та же подпись.
 
-Перед обновлением закройте Kumo. Выберите прежнюю папку и запускайте браузер через **Kumo Flow Chromium**. Профиль 1.4 сохраняется. Если Windows показывает закреплённый старый значок, открепите его и закрепите новый ярлык.
-
-Это предварительная сборка для Windows без цифровой подписи издателя и автоматических обновлений. Совместимость с конкретными расширениями зависит от магазина и самого расширения.
-
-### Другие загрузки
-
-- [Android APK](https://github.com/FilyaNika/kumo-browser/releases/download/v1.5.0/KumoFlow-Android.apk) · [Android ZIP](https://github.com/FilyaNika/kumo-browser/releases/download/v1.5.0/KumoFlow-Android.zip) — версия 1.3 с тестовой подписью.
-- [Расширение для Chrome](https://github.com/FilyaNika/kumo-browser/releases/download/v1.5.0/KumoFlow-Chrome.zip) · [Демо HTML](https://github.com/FilyaNika/kumo-browser/releases/download/v1.5.0/KumoFlow-Preview.html) — версия 1.3 без изменений.
-- [Контрольные суммы SHA-256](https://github.com/FilyaNika/kumo-browser/releases/download/v1.5.0/SHA256SUMS.txt)
+Проверены сборка пакетов, подпись APK и интерфейс на тестовых страницах в Chromium. Физическое устройство Android и разные окружения рабочего стола Linux не проверялись. Часть элементов сайтов и окна Chromium может оставаться серой.

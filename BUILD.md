@@ -1,5 +1,13 @@
 # Сборка Kumo Flow
 
+## Linux и Android 1.6
+
+Сборка и проверки в [GitHub Actions](.github/workflows/platforms.yml). Запускайте команды из корня репозитория.
+
+- Linux требует Bash, Node.js 20+, dpkg-deb, zip и tar. Команда `bash linux/build.sh` создаёт DEB, TAR.GZ и ZIP расширения в assets. В архиве запускается файл kumo-flow. Переменная KUMO_CHROMIUM задаёт путь к нативному исполняемому файлу Chromium. Профиль хранится в `$XDG_CONFIG_HOME/kumo-flow` или `~/.config/kumo-flow`.
+- Android требует Node.js 20+, JDK 17, Android SDK 35, Build Tools 35.0.0 и zip. Задайте ANDROID_HOME и выполните `bash android/build.sh`. Результат в android/out/KumoFlow.apk. Для постоянной подписи задайте KUMO_KEYSTORE и KUMO_STORE_PASS вне репозитория. По умолчанию локально создаётся тестовый ключ. На новом временном раннере получится другая подпись.
+- Для проверки интерфейса используются Playwright, Chromium и тестовые страницы. Проверка мобильного интерфейса имитирует мост Android. Она не запускает нативный плеер и камеру.
+
 ## Windows 1.5 · Chromium
 
 [Сборка Chromium и проверка установщика](kumo/README.md). В GitHub Releases публикуется Kumo-Chromium-Setup-x64.exe.

@@ -1,22 +1,43 @@
 <div align="center">
 
-<img src="docs/cover.png" width="100%" alt="Kumo Flow — браузер с живым облаком. Windows, Android и новая вкладка для Chrome">
+<img src="build/mark.png" width="82" alt="Kumo Flow">
 
-[English](README.en.md)　·　[Галерея](#галерея)　·　[Конфиденциальность](PRIVACY.md)　·　[Версия 1.5](CHANGELOG.md)
+# Kumo Flow
 
-## Скачать Kumo Flow
+Чёрная стартовая страница, живое облако из 9 860 точек и поиск с короткими командами.
 
-[![Скачать на Android](docs/android.png)][android] [![Скачать Kumo Flow Chromium 1.5 для Windows x64](docs/windows-chromium.svg)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
+[English](README.en.md)　·　[Что нового в 1.6](CHANGELOG.md)　·　[Конфиденциальность](PRIVACY.md)
 
-[Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
+[![Windows x64  ·  EXE](docs/get-windows.svg)][windows] [![Linux Debian  ·  DEB](docs/get-linux.svg)][linux] [![Android 8+  ·  APK](docs/get-android.svg)][android] [![Chrome Desktop  ·  ZIP](docs/get-chrome.svg)][chrome]
 
-Android 8+　·　Windows x64 · Chromium 159　·　Chrome для компьютера
+[Linux в TAR.GZ][tar]　·　[Android в ZIP][androidzip]　·　[Демо 1.3 в HTML][preview]　·　[SHA-256][hashes]
 
 </div>
 
-В центре новой вкладки медленно вращается облако из 9 860 точек. Под ним движется тонкая волна. Когда хочется тишины, анимацию можно остановить одним нажатием. Режим **«Фокус»** прячет часы и ярлыки, оставляя перед глазами только облако и поиск.
+## Что выбрать
 
-![Переход от стартовой страницы к режиму «Фокус»](docs/flow.gif)
+| Платформа | Что входит |
+| --- | --- |
+| [Windows x64][windows] | Установщик 1.5 с Chromium 159, отдельным профилем и ярлыком Kumo Flow Chromium. Без подписи издателя и автообновления. |
+| [Linux][linux] | Kumo 1.6 запускает системный Chromium с отдельным профилем. Пакет Debian добавляет ярлык в меню приложений. Для других дистрибутивов есть [архив][tar]. Нужен обычный Chromium 120+ без Snap и Flatpak. |
+| [Android 8+][android] | Kumo AMOLED 1.6 на системном WebView. Вкладки, закладки, поиск по фото и плеер. Расширения Chrome недоступны. |
+| [Chrome для ПК][chrome] | Расширение Kumo 1.5 для новой вкладки с боковой панелью. Рамка окна и адресная строка сохраняют тему Chrome. |
+
+> **Если у вас Android 1.3**, сохраните старое приложение. У новой тестовой сборки другая подпись и отдельный значок **Kumo AMOLED**. История, закладки и входы на сайты остаются в старом приложении.
+
+## Музыка и быстрый доступ
+
+На ПК справа вверху новой вкладки есть кнопки расширений, загрузок, музыки и боковой панели. Выберите несколько треков и переключайтесь между вкладками. Чтобы музыка продолжалась, оставьте панель открытой.
+
+На Android нажмите ноту внизу экрана и выберите один аудиофайл. Повторное нажатие открывает паузу, смену трека и остановку. Рядом находятся системные загрузки и список быстрых сайтов.
+
+## Оформление AMOLED
+
+«Единая тема поиска» делает фон поддерживаемых страниц чёрным и сохраняет цвета фотографий. Оформление можно выключить в настройках Kumo. Некоторые элементы сайтов и адресная строка Chromium могут оставаться серыми.
+
+Поставьте облако на паузу, скройте волну или включите «Фокус», чтобы убрать часы и ярлыки.
+
+![Облако и режим «Фокус»](docs/flow.gif)
 
 ## Три способа начать поиск
 
@@ -37,25 +58,15 @@ Android 8+　·　Windows x64 · Chromium 159　·　Chrome для компью�
 
 ## Галерея
 
+Иллюстрации версии 1.3. В текущей версии панель инструментов обновлена.
+
 <div align="center">
 <img src="docs/mobile.png" width="31%" alt="Мобильная стартовая страница">
 <img src="docs/engines.png" width="31%" alt="Выбор поисковой системы">
 <img src="docs/lens-android.png" width="31%" alt="Поиск по изображению">
 </div>
 
-**Своё оформление.** Серебро, лёд, сирень или янтарь задают оттенок волны и кнопок. Можно выбрать объёмное или плоское облако, скрыть волну и добавить любимые сайты под поисковой строкой.
-
-**Kumo AMOLED.** В Windows фон новой вкладки и панели инструментов чёрный. Адресное поле Chromium остаётся тёмно-серым. Справа вверху на новой вкладке доступны расширения, загрузки, музыка и боковая панель. В ней можно открыть избранные сайты и слушать локальные треки, пока панель открыта.
-
-**Поиск в цветах Kumo.** В Windows откройте настройки новой вкладки и включите «Единая тема поиска». Цвет ссылок зависит от выбранного акцента. Оформление отдельных элементов зависит от сайта.
-
-## Чем отличаются версии
-
-- **[Windows x64 · Chromium 1.5 Preview][windows]** — установите браузер и откройте ярлык **Kumo Flow Chromium**. Вкладки, настройки и расширения работают в Chromium. Версия 1.5 использует профиль Kumo Chromium 1.4. Данные из Kumo 1.3 автоматически не переносятся.
-- **Android** — браузер на системном WebView. APK подписан тестовым ключом. Для обновления нужна совпадающая подпись. Перед передачей снимка другому приложению Kumo показывает запрос подтверждения.
-- **Chrome** — расширение новой вкладки. Управление вкладками и панель браузера остаются у Chrome.
-
-> **Предварительная версия для Windows.** Установщик без подписи издателя. Автоматического обновления нет. Android, расширение Chrome и иллюстрации остались от версии 1.3. [Подробнее о Chromium](kumo/README.md).
+[Все файлы релиза](docs/downloads.md) · [Предыдущие выпуски](https://github.com/FilyaNika/kumo-browser/releases)
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
@@ -63,3 +74,5 @@ Android 8+　·　Windows x64 · Chromium 159　·　Chrome для компью�
 [androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
 [preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html
 [hashes]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/SHA256SUMS.txt
+[linux]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Linux.deb
+[tar]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Linux.tar.gz
