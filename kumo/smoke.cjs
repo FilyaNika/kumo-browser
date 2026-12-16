@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 async function run(){
  const root=process.argv[2],ext=path.join(root,'extension')
- const c=await chromium.launchPersistentContext(process.env.RUNNER_TEMP+'\\Kumo Test Profile',{
+ const c=await chromium.launchPersistentContext(process.env.LOCALAPPDATA+'\\KumoFlowChromium\\Profile',{
   executablePath:path.join(root,'Chrome-bin','chrome.exe'),
   headless:false,ignoreDefaultArgs:['--disable-extensions','--disable-component-extensions-with-background-pages'],
   chromiumSandbox:true,args:['--load-extension='+ext,'--no-first-run','--no-default-browser-check','--force-dark-mode']
@@ -14,6 +14,16 @@ async function run(){
   p.on('pageerror',e=>console.log('Page error',e.message))
   await p.goto('chrome://newtab/')
   console.log('New tab',await p.title(),await p.evaluate(()=>location.protocol))
+  assert.equal(await p.locator('#kumo-tools button').count(),4)
+  const panel=await c.newPage()
+  const url=await p.evaluate(()=>chrome.runtime.getURL('panel.html'))
+  await panel.goto(url)
+  await panel.locator('#music').click()
+  assert(await panel.locator('audio').isVisible())
+  await panel.locator('#sites').click()
+  assert(await panel.locator('#downloads').isVisible())
+  await panel.close()
+  await p.bringToFront()
   await p.locator('#options').click()
   assert(await p.getByText('Настройки Chromium',{exact:true}).isVisible())
   const q=await c.newPage()

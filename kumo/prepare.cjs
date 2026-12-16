@@ -7,10 +7,12 @@ const matches=[
  'yandex.ru','ya.ru','yandex.com','yandex.kz','yandex.by','www.bing.com','duckduckgo.com','www.duckduckgo.com',
  'search.brave.com','www.ecosia.org','www.youtube.com','github.com','ru.wikipedia.org','en.wikipedia.org'
 ].map(h=>'https://'+h+'/*')
-Object.assign(manifest,{version:'1.4.0',name:'Kumo Flow · Chromium',permissions:['storage'],
+Object.assign(manifest,{version:'1.5.0',name:'Kumo Flow · Chromium',permissions:['storage','sidePanel'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Flow'},background:{service_worker:'worker.js'},
  content_scripts:[{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
 fs.writeFileSync('extension/manifest.json',JSON.stringify(manifest,null,2))
-for(const file of ['search.css','search.js'])fs.copyFileSync(file,'extension/'+file)
+for(const file of ['search.css','search.js','bar.js','bar.css','panel.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
+const page='extension/newtab.html'
+fs.writeFileSync(page,fs.readFileSync(page,'utf8').replace('</html>','<link rel="stylesheet" href="bar.css"><script src="bar.js"></script></html>'))
 let js=fs.readFileSync('extension/nova.js','utf8')
 function replace(a,b){if(!js.includes(a))throw Error(a);js=js.replace(a,()=>b)}
 replace('localStorage.kumo=JSON.stringify(pref)','localStorage.kumo=JSON.stringify(pref);chrome.storage.local.set({unified:pref.unified!==false,tint:pref.tint})')

@@ -1,0 +1,6 @@
+#kumo-tools{position:fixed;z-index:5;right:clamp(16px,3vw,54px);top:clamp(16px,4vh,58px);background:#101011e8;border:1px solid #252527;border-radius:20px;display:flex;align-items:center;padding:4px;box-shadow:0 6px 26px #0004}
+#kumo-tools button{border:0;background:transparent;color:#dddde2;border-radius:15px;display:grid;place-items:center;cursor:pointer;width:40px;height:38px;padding:0;transition:background .16s,color .16s}
+#kumo-tools button:hover,#kumo-tools button:focus-visible{background:#242426;color:rgb(var(--t,240,240,245))}
+#kumo-tools svg{width:20px;height:20px}
+.quiet #kumo-tools{display:none}
+@media(max-width:390px){#kumo-tools button{width:30px;height:32px}#kumo-tools{right:7px}#clock{width:124px;left:8px}}
