@@ -2,11 +2,11 @@
 
 <img src="build/mark.png" width="82" alt="Kumo Flow">
 
-# Kumo Flow
+# Kumo Browser
 
 Чёрная стартовая страница, живое облако из 9 860 точек и поиск с короткими командами.
 
-[English](README.en.md)　·　[Что нового в 1.6.1](CHANGELOG.md)　·　[Конфиденциальность](PRIVACY.md)
+[English](README.en.md)　·　[Что нового в 1.6.2](CHANGELOG.md)　·　[Конфиденциальность](PRIVACY.md)
 
 [![Windows x64  ·  EXE](docs/get-windows.svg)][windows] [![Linux Debian  ·  DEB](docs/get-linux.svg)][linux] [![Android 8+  ·  APK](docs/get-android.svg)][android] [![Chrome Desktop  ·  ZIP](docs/get-chrome.svg)][chrome]
 
@@ -20,10 +20,10 @@
 | --- | --- |
 | [Windows x64][windows] | Установщик 1.5 с Chromium 159, отдельным профилем и ярлыком Kumo Flow Chromium. Без подписи издателя и автообновления. |
 | [Linux][linux] | Kumo 1.6 запускает системный Chromium с отдельным профилем. Пакет Debian добавляет ярлык в меню приложений. Для других дистрибутивов есть [архив][tar]. Нужен обычный Chromium 120+ без Snap и Flatpak. |
-| [Android 8+][android] | Kuma Browser 1.6.1 на системном WebView. Вкладки, закладки, поиск по фото и плеер. Расширения Chrome недоступны. |
+| [Android 8+][android] | Kumo Browser 1.6.2 на системном WebView. Вкладки, закладки, поиск по фото и плеер. Расширения Chrome недоступны. |
 | [Chrome для ПК][chrome] | Расширение Kumo 1.5 для новой вкладки с боковой панелью. Рамка окна и адресная строка сохраняют тему Chrome. |
 
-> **Если у вас Kumo 1.3 или 1.6 на Android**, сохраните старое приложение. У новой тестовой сборки другая подпись и отдельный значок **Kuma Browser**. История, закладки и входы на сайты остаются в старом приложении.
+> **Если у вас Kumo 1.3, 1.6 или 1.6.1 на Android**, сохраните старое приложение. У новой тестовой сборки другая подпись и отдельный значок **Kumo Browser**. История, закладки и входы на сайты остаются в старом приложении.
 
 ## Музыка и быстрый доступ
 

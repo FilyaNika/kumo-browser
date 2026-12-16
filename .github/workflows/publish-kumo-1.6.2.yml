@@ -1,8 +1,8 @@
-name: Publish Kumo Flow 1.6.1
+name: Publish Kumo Flow 1.6.2
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/publish-kumo-1.6.1.yml']
+    paths: ['.github/workflows/publish-kumo-1.6.2.yml']
 permissions:
   actions: read
   contents: write
@@ -32,8 +32,8 @@ jobs:
           cp android/out/KumoFlow.apk assets/KumoFlow-Android.apk
           cd assets
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging KumoFlow-Android.apk > ../labels.txt
-          grep -Fx "application-label:'Kuma Browser'" ../labels.txt
-          grep "versionName='1.6.1'" ../labels.txt
+          grep -Fx "application-label:'Kumo Browser'" ../labels.txt
+          grep "versionName='1.6.2'" ../labels.txt
           sha256sum KumoFlow-Android.apk > Android.sha256
           zip KumoFlow-Android.zip KumoFlow-Android.apk Android.sha256
           rm Android.sha256
@@ -42,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v1.6.0 -D assets -p Kumo-Chromium-Setup-x64.exe -p KumoFlow-Chrome.zip -p 'KumoFlow-Linux.*'
+          gh release download v1.6.1 -D assets -p Kumo-Chromium-Setup-x64.exe -p KumoFlow-Chrome.zip -p 'KumoFlow-Linux.*'
           cd assets
           sha256sum -c - <<'HASHES'
           8456c88f48c13f67ab9d5aa4c51ced292f80e36a5f2e4e6cb7281afff15b43d8  Kumo-Chromium-Setup-x64.exe
@@ -52,4 +52,11 @@ jobs:
           HASHES
           sha256sum Kumo* > SHA256SUMS.txt
           cd ..
-          gh release create v1.6.1 assets/* --target "$GITHUB_SHA" --latest --notes-file RELEASE.md --title "Kumo Flow 1.6.1 · Kuma Browser для Android"
+          gh release create v1.6.2 assets/* --target "$GITHUB_SHA" --latest --notes-file RELEASE.md --title "Kumo Browser 1.6.2"
+          test "$(gh api repos/FilyaNika/kumo-browser/releases/latest --jq .tag_name)" = v1.6.2
+          gh release download v1.6.2 -D verified
+          cmp assets/SHA256SUMS.txt verified/SHA256SUMS.txt
+          (cd verified && sha256sum -c SHA256SUMS.txt)
+          test "$(gh api repos/FilyaNika/kumo-browser/releases/484638744 --jq .tag_name)" = v1.6.1
+          gh api --method DELETE repos/FilyaNika/kumo-browser/releases/484638744
+          gh release list

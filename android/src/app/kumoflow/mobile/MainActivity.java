@@ -66,7 +66,7 @@ public final class MainActivity extends Activity {
     private void voice(){
         Intent intent=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT,"Поиск в Kuma Browser");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT,"Поиск в Kumo Browser");
         try{startActivityForResult(intent,71);}
         catch(ActivityNotFoundException e){Toast.makeText(this,"Голосовой ввод недоступен. Используйте микрофон клавиатуры.",Toast.LENGTH_LONG).show();}
     }
@@ -121,7 +121,7 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Отмена",null).show();
     }
     private void about(){
-        String info="Kuma Browser 1.6.1 · Android\n\nAPK использует системный движок WebView. Внутри — интерфейс, код приложения и значки.\n\nРазрешение приложения — доступ в интернет. Системные приложения отвечают за камеру и диктовку.\n";
+        String info="Kumo Browser 1.6.2 · Android\n\nAPK использует системный движок WebView. Внутри — интерфейс, код приложения и значки.\n\nРазрешение приложения — доступ в интернет. Системные приложения отвечают за камеру и диктовку.\n";
         try{
             android.content.pm.PackageInfo web=WebView.getCurrentWebViewPackage();
             if(web!=null)info+="\nWebView "+web.versionName;
