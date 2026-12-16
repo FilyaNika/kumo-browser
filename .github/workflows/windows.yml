@@ -1,0 +1,44 @@
+name: Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check Rust toolchain
+        run: cargo --version
+      - name: Build and test
+        run: npm run dist
+      - name: Verify and hash artifacts
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'dist/win-unpacked/resources/kumo-profile.exe')) { throw 'Rust helper missing' }
+          if ((Get-ChildItem 'dist/*.exe').Count -ne 2) { throw 'Expected two Windows builds' }
+          Compress-Archive -Path chrome/* -DestinationPath dist/KumoFlow-Chrome.zip
+          Get-ChildItem dist/*.exe,dist/*.zip | Get-FileHash -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
+          } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KumoFlow-Windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt

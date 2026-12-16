@@ -1,0 +1,25 @@
+name: Ошибка
+description: Сообщение о проблеме в Kumo Flow
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Платформа
+      options: [Windows, Android, Chrome, HTML]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия Kumo и системы
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги для повторения и ожидаемый результат
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что произошло
+      description: Удалите личные данные и адреса закрытых страниц со скриншотов.

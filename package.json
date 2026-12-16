@@ -1,0 +1,48 @@
+{
+  "name": "kumo-flow",
+  "productName": "Kumo Flow",
+  "description": "A monochrome Chromium browser with a living particle cloud",
+  "version": "1.3.0",
+  "private": true,
+  "author": "Kumo Flow",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "cargo build --release && electron .",
+    "test": "node --check main.cjs && node --check preload.cjs && node --check chrome/nova.js && node tests/ui.cjs && node tests/player.cjs",
+    "dist": "npm test && cargo build --release && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "app.kumoflow.desktop",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "Preview.html",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "target/release/kumo-profile.exe",
+        "to": "kumo-profile.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "KumoFlow-Setup-${version}-x64.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "KumoFlow-Portable-${version}-x64.exe"
+    }
+  }
+}
