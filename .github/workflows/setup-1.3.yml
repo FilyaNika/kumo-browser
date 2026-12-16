@@ -1,0 +1,76 @@
+name: Verify and publish Windows setup for v1.3.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/setup-1.3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: kumo-setup-1-3
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: KumoFlow-Windows-x64
+          github-token: ${{ github.token }}
+          run-id: 49726237477
+          path: windows
+      - name: Check installer hash, custom folder and desktop shortcut
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-Item windows/KumoFlow-Setup-1.3.0-x64.exe
+          $hash = (Get-FileHash $setup.FullName).Hash.ToLowerInvariant()
+          if ((Get-Content windows/SHA256SUMS.txt) -notcontains "$hash  $($setup.Name)") { throw 'Checksum mismatch' }
+          $dir = Join-Path $env:RUNNER_TEMP 'Custom Folder\Kumo Flow'
+          $proc = Start-Process $setup.FullName -ArgumentList "/S /currentuser /D=$dir" -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "Setup exited with $($proc.ExitCode)" }
+          $exe = Join-Path $dir 'Kumo Flow.exe'
+          if (!(Test-Path $exe) -or !(Test-Path "$dir/resources/kumo-profile.exe")) {
+            Get-ChildItem $dir
+            throw 'Missing app files'
+          }
+          $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+          $link = Join-Path $desktop 'Kumo Flow.lnk'
+          if (!(Test-Path $link)) { Get-ChildItem $desktop; throw 'Missing shortcut' }
+          $shell = New-Object -ComObject WScript.Shell
+          $target = $shell.CreateShortcut($link).TargetPath
+          Write-Host "Desktop shortcut $link -> $target"
+          if ($target -ne $exe) { throw 'Wrong shortcut target' }
+          Copy-Item $setup.FullName KumoFlow-Setup-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup-verified
+          path: KumoFlow-Setup-x64.exe
+          compression-level: 0
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup-verified
+      - name: Add setup to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release download v1.3.0 -p SHA256SUMS.txt
+          gh release view v1.3.0 --json body -q .body > notes.md
+          if ! grep -q 'KumoFlow-Setup-x64.exe' SHA256SUMS.txt; then
+            sha256sum KumoFlow-Setup-x64.exe >> SHA256SUMS.txt
+            gh release upload v1.3.0 KumoFlow-Setup-x64.exe
+            gh release upload v1.3.0 SHA256SUMS.txt --clobber
+          fi
+          if ! grep -q 'KumoFlow-Setup-x64.exe' notes.md; then
+            sed -i '/^- .*KumoFlow-Windows-x64.exe/i - **[Установщик Windows x64](https://github.com/FilyaNika/kumo-browser/releases/download/v1.3.0/KumoFlow-Setup-x64.exe)** — выберите папку установки. Ярлык Kumo Flow появится на рабочем столе. Установщик без цифровой подписи издателя.' notes.md
+            sed -i 's/всех пяти загрузок/всех шести загрузок/g' notes.md
+            gh release edit v1.3.0 --notes-file notes.md
+          fi
