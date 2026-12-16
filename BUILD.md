@@ -1,6 +1,6 @@
 # Сборка Kumo Flow
 
-## Windows 1.4 · Chromium
+## Windows 1.5 · Chromium
 
 [Сборка Chromium и проверка установщика](kumo/README.md). В GitHub Releases публикуется Kumo-Chromium-Setup-x64.exe.
 
