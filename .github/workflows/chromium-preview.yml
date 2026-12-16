@@ -45,6 +45,7 @@ jobs:
           Write-Host "Toolbar $($prefs.toolbar.pinned_actions) Theme $($prefs.browser.theme.color_scheme2)"
           if ($prefs.browser.theme.color_scheme2 -ne 2 -or $prefs.toolbar.pinned_actions -notcontains 'kActionShowDownloads' -or $prefs.toolbar.pinned_actions -notcontains 'kActionSidePanelShowBookmarks') {throw 'Toolbar preferences failed'}
           Write-Host "AMOLED theme ID $($prefs.extensions.theme.id)"
+          Move-Item "$env:LOCALAPPDATA\KumoFlowChromium\Profile" "$env:RUNNER_TEMP\preflight-profile"
           choco install nsis -y --no-progress
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" -INPUTCHARSET UTF8 -V2 setup.nsi
           $dest = "$env:RUNNER_TEMP\Preview Test\Kumo Flow Chromium"
