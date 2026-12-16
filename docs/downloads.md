@@ -1,12 +1,12 @@
 # Файлы релиза
 
-Файлы находятся в разделе **Releases → Assets** на странице проекта. Прямые ссылки появляются после публикации стабильного выпуска и обновления ссылок в репозитории.
+[Последний выпуск Kumo Flow на GitHub](https://github.com/FilyaNika/kumo-browser/releases/latest) · Кнопки ниже сразу скачивают файл.
 
 ## Android
 
 [Приложение Android 8+][android] · [То же приложение в ZIP][androidzip]
 
-Если загрузка APK не отображается в «Загрузках», доступен ZIP с тем же APK и его контрольной суммой.
+APK подписан тестовым ключом. Если загрузка APK не отображается в «Загрузках», доступен ZIP с тем же APK и его контрольной суммой.
 
 ## Windows
 
@@ -24,9 +24,9 @@
 
 [Контрольные суммы выпуска][hashes] позволяют проверить целостность скачанных файлов.
 
-[android]: #android
-[windows]: #windows
-[chrome]: #chrome
-[androidzip]: #android
-[preview]: #preview
-[hashes]: #sha-256
+[android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
+[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Windows-x64.exe
+[chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
+[androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
+[preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html
+[hashes]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/SHA256SUMS.txt

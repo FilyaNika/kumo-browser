@@ -8,7 +8,7 @@
 
 [![Скачать на Android](docs/android.png)][android] [![Скачать на Windows](docs/windows.png)][windows] [![Скачать расширение Chrome](docs/extension.png)][chrome]
 
-[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
+[Все файлы релиза](https://github.com/FilyaNika/kumo-browser/releases/latest)　·　[Android в ZIP][androidzip]　·　[Демо в HTML][preview]　·　[Контрольные суммы][hashes]
 
 Android 8+　·　Windows x64, без установки　·　Chrome для компьютера
 
@@ -54,14 +54,14 @@ Android 8+　·　Windows x64, без установки　·　Chrome для к
 ## Чем отличаются версии
 
 - **Windows** — отдельный браузер на Chromium. Экспериментальный мини-плеер переносит воспроизводимый ролик YouTube в маленькое окно при переходе на другую вкладку.
-- **Android** — браузер на системном WebView. Поэтому APK занимает меньше 200 КБ. Перед передачей снимка другому приложению Kumo показывает запрос подтверждения.
+- **Android** — браузер на системном WebView. APK подписан тестовым ключом. Для обновления нужна совпадающая подпись. Перед передачей снимка другому приложению Kumo показывает запрос подтверждения.
 - **Chrome** — расширение новой вкладки. Управление вкладками и панель браузера остаются у Chrome.
 
 > **Ранняя версия.** Профили устройств не синхронизируются. В приложениях нет приватного режима и автоматического обновления. Windows EXE не подписан сертификатом издателя. На скриншотах показан интерфейс версии 1.3 в Chromium.
 
-[android]: docs/downloads.md#android
-[windows]: docs/downloads.md#windows
-[chrome]: docs/downloads.md#chrome
-[androidzip]: docs/downloads.md#android
-[preview]: docs/downloads.md#preview
-[hashes]: docs/downloads.md#sha-256
+[android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
+[windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Windows-x64.exe
+[chrome]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Chrome.zip
+[androidzip]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.zip
+[preview]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Preview.html
+[hashes]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/SHA256SUMS.txt
