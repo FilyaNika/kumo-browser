@@ -1,10 +1,10 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.kumoflow.mobile" android:versionCode="4" android:versionName="1.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.kumoflow.mobile.amoled" android:versionCode="6" android:versionName="1.6">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <queries><package android:name="com.google.ar.lens"/><package android:name="com.google.android.googlequicksearchbox"/></queries>
- <application android:allowBackup="false" android:icon="@drawable/icon" android:label="Kumo Flow" android:theme="@style/Kumo" android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="true">
-  <provider android:name=".CaptureProvider" android:authorities="app.kumoflow.mobile.photo" android:exported="false" android:grantUriPermissions="true"/>
-  <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode">
+ <application android:allowBackup="false" android:icon="@drawable/icon" android:label="Kumo AMOLED" android:theme="@style/Kumo" android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="true">
+  <provider android:name="app.kumoflow.mobile.CaptureProvider" android:authorities="app.kumoflow.mobile.amoled.photo" android:exported="false" android:grantUriPermissions="true"/>
+  <activity android:name="app.kumoflow.mobile.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>
     <category android:name="android.intent.category.LAUNCHER"/>

@@ -8,9 +8,11 @@ jar="$sdk/platforms/android-35/android.jar"
 mkdir -p out
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
+cp -R assets "$dir/assets"
+node theme.cjs > "$dir/assets/theme.js"
 mkdir "$dir/classes" "$dir/dex"
 "$bt/aapt2" compile --dir res -o "$dir/res.zip"
-"$bt/aapt2" link -I "$jar" -o "$dir/app.apk" --manifest AndroidManifest.xml -A assets "$dir/res.zip"
+"$bt/aapt2" link -I "$jar" -o "$dir/app.apk" --manifest AndroidManifest.xml -A "$dir/assets" "$dir/res.zip"
 javac -source 8 -target 8 -encoding UTF-8 -classpath "$jar" -d "$dir/classes" src/app/kumoflow/mobile/*.java
 "$bt/d8" --lib "$jar" --min-api 26 --output "$dir/dex" "$dir"/classes/app/kumoflow/mobile/*.class
 (cd "$dir/dex" && zip -q ../app.apk classes.dex)

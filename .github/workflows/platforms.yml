@@ -1,0 +1,50 @@
+name: Build Kumo Linux and Android
+on:
+  push:
+    branches: [platforms-16]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Package Linux
+        run: |
+          bash linux/build.sh
+          dpkg-deb -x assets/KumoFlow-Linux.deb "$RUNNER_TEMP/deb"
+          tar xzf assets/KumoFlow-Linux.tar.gz -C "$RUNNER_TEMP"
+          diff -r "$RUNNER_TEMP/deb/usr/lib/kumo-flow" "$RUNNER_TEMP/kumo-flow"
+      - name: Android APK and ZIP
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          bash android/build.sh
+          cp android/out/KumoFlow.apk assets/KumoFlow-Android.apk
+          cd assets
+          sha256sum KumoFlow-Android.apk > Android.sha256
+          zip KumoFlow-Android.zip KumoFlow-Android.apk Android.sha256
+          rm Android.sha256
+      - name: Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test mobile UI and installed Linux launcher
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          export KUMO_CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config"
+          node android/smoke.cjs
+          xvfb-run -a node linux/smoke.cjs "$RUNNER_TEMP/deb/usr/bin/kumo-flow"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kumo-platforms
+          path: assets/Kumo*
+          compression-level: 0

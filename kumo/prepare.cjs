@@ -2,11 +2,7 @@ const fs=require('node:fs'),path=require('node:path')
 fs.rmSync('extension',{recursive:true,force:true})
 fs.cpSync('../chrome','extension',{recursive:true})
 const manifest=JSON.parse(fs.readFileSync('extension/manifest.json'))
-const matches=[
- 'www.google.com','www.google.ru','www.google.de','www.google.co.uk','www.google.fr','www.google.kz','www.google.ca',
- 'yandex.ru','ya.ru','yandex.com','yandex.kz','yandex.by','www.bing.com','duckduckgo.com','www.duckduckgo.com',
- 'search.brave.com','www.ecosia.org','www.youtube.com','github.com','ru.wikipedia.org','en.wikipedia.org'
-].map(h=>'https://'+h+'/*')
+const matches=require('./hosts.json').map(h=>'https://'+h+'/*')
 Object.assign(manifest,{version:'1.5.0',name:'Kumo Flow · Chromium',permissions:['storage','sidePanel'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Flow'},background:{service_worker:'worker.js'},
  content_scripts:[{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
 fs.writeFileSync('extension/manifest.json',JSON.stringify(manifest,null,2))
@@ -34,5 +30,6 @@ function walk(folder){
  }
  lines.push('RMDir "$INSTDIR\\'+folder.replaceAll('/','\\')+'"')
 }
-walk('Chrome-bin');walk('extension');walk('amoled')
+if(fs.existsSync('Chrome-bin'))walk('Chrome-bin')
+walk('extension');walk('amoled')
 fs.writeFileSync('remove.nsh',lines.join('\n'))

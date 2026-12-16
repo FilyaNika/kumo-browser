@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+root="$(dirname "$(readlink -f "$0")")"
+profile="${XDG_CONFIG_HOME:-$HOME/.config}/kumo-flow"
+browser="${KUMO_CHROMIUM:-$(command -v chromium || command -v chromium-browser || true)}"
+if [[ ! -x "$browser" || "$browser" == /snap/* ]]; then
+ echo "Kumo Flow requires native Chromium. Set KUMO_CHROMIUM to its executable." >&2
+ exit 1
+fi
+umask 077
+mkdir -p "$profile"
+if mkdir "$profile/Default" 2>/dev/null; then
+ cat > "$profile/Default/Preferences" <<'JSON'
+{"browser":{"theme":{"color_scheme2":2,"is_grayscale2":true}},"toolbar":{"pinned_actions":["kActionShowDownloads","kActionSidePanelShowBookmarks"]}}
+JSON
+fi
+exec "$browser" --user-data-dir="$profile" "--load-extension=$root/extension,$root/amoled" --force-dark-mode --class=KumoFlow --no-first-run --no-default-browser-check "$@"

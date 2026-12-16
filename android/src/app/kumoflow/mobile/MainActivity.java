@@ -19,6 +19,50 @@ public final class MainActivity extends Activity {
     private WebView ui, current;
     private ValueCallback<Uri[]> images;
     private int zoom=100;
+    private String themeScript;
+    private boolean unified=true;
+    private void theme(WebView page){
+        page.evaluateJavascript(themeScript+"("+unified+")",null);
+    }
+    private android.media.MediaPlayer player;
+    private boolean ready;
+    private void releaseAudio(){
+        ready=false;
+        if(player!=null){player.release();player=null;}
+    }
+    private void chooseTrack(){
+        try{
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"),73);
+        }catch(ActivityNotFoundException e){Toast.makeText(this,"Нет файлового менеджера",Toast.LENGTH_SHORT).show();}
+    }
+    private void music(){
+        if(!ready){chooseTrack();return;}
+        new android.app.AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Музыка")
+            .setItems(new String[]{player.isPlaying()?"Пауза":"Продолжить","Другой трек","Остановить"},(dialog,item)->{
+                if(item==1){chooseTrack();return;}
+                if(!ready)return;
+                if(item==2)releaseAudio();
+                else if(player.isPlaying())player.pause();else player.start();
+            }).show();
+    }
+    private void audioError(){
+        releaseAudio();
+        Toast.makeText(this,"Не удалось открыть трек",Toast.LENGTH_SHORT).show();
+    }
+    private void play(Uri uri){
+        if(uri==null||!"content".equals(uri.getScheme()))return;
+        releaseAudio();
+        player=new android.media.MediaPlayer();
+        try{
+            player.setOnPreparedListener(m->{if(m==player){ready=true;m.start();}});
+            player.setOnCompletionListener(m->{if(m==player)releaseAudio();});
+            player.setOnErrorListener((m,w,x)->{if(m==player)audioError();return true;});
+            player.setDataSource(this,uri);
+            player.prepareAsync();
+        }catch(IOException|RuntimeException e){audioError();}
+    }
     private void voice(){
         Intent intent=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -77,7 +121,7 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Отмена",null).show();
     }
     private void about(){
-        String info="Kumo Flow 1.3 · Android\n\nAPK использует системный движок WebView. Внутри — интерфейс, код приложения и значки.\n\nРазрешение приложения — доступ в интернет. Системные приложения отвечают за камеру и диктовку.\n";
+        String info="Kumo Flow 1.6 · Android\n\nAPK использует системный движок WebView. Внутри — интерфейс, код приложения и значки.\n\nРазрешение приложения — доступ в интернет. Системные приложения отвечают за камеру и диктовку.\n";
         try{
             android.content.pm.PackageInfo web=WebView.getCurrentWebViewPackage();
             if(web!=null)info+="\nWebView "+web.versionName;
@@ -94,6 +138,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==73){if(result==RESULT_OK&&data!=null)play(data.getData());return;}
         if(request==73&&result==RESULT_OK&&data!=null)confirmPhoto(data.getData());
         if(request==74&&capture!=null){
             Uri photo=capture;capture=null;
@@ -119,6 +164,10 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         if(state!=null&&state.getString("capture")!=null)capture=Uri.parse(state.getString("capture"));
         try{zoom=new JSONObject(getPreferences(0).getString("prefs","{}")).optInt("zoom",100);}catch(JSONException ignored){}
+        try{unified=new JSONObject(getPreferences(0).getString("prefs","{}")).optBoolean("unified",true);}catch(JSONException ignored){}
+        try(InputStream input=getAssets().open("theme.js");Scanner scanner=new Scanner(input,"UTF-8")){
+            themeScript=scanner.useDelimiter("\\A").next();
+        }catch(IOException e){throw new IllegalStateException(e);}
         root=new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         if(Build.VERSION.SDK_INT>=30){
@@ -177,7 +226,10 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 return r.isForMainFrame()&&!http(r.getUrl().toString());
             }
+            @Override public void onPageCommitVisible(WebView w,String url){theme(w);}
+            @Override public void onPageFinished(WebView w,String url){theme(w);}
             @Override public void doUpdateVisitedHistory(WebView w,String url,boolean reload){
+                theme(w);
                 if(http(url)&&pages.get(id)==w)ui.evaluateJavascript("window.changed("+id+","+JSONObject.quote(url)+")",null);
             }
         });
@@ -210,6 +262,11 @@ public final class MainActivity extends Activity {
         if(isFinishing()||isDestroyed())return;
         WebView v=pages.get(id);
         switch(cmd){
+            case "music":music();break;
+            case "downloads":
+                if(!launch(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS)))
+                    Toast.makeText(this,"Откройте папку Загрузки в приложении Файлы",Toast.LENGTH_LONG).show();
+                break;
             case "voice":voice();break;
             case "lens":lens();break;
             case "camera":pickPhoto(true);break;
@@ -225,7 +282,8 @@ public final class MainActivity extends Activity {
                 break;
             case "options":
                 try{zoom=Math.min(200,Math.max(75,new JSONObject(url).getInt("zoom")));}catch(JSONException ignored){}
-                for(WebView page:pages.values())page.getSettings().setTextZoom(zoom);
+                try{unified=new JSONObject(url).optBoolean("unified",true);}catch(JSONException ignored){}
+                for(WebView page:pages.values()){page.getSettings().setTextZoom(zoom);theme(page);}
                 break;
             case "cache":ui.clearCache(true);break;
             case "siteData":CookieManager.getInstance().removeAllCookies(null);WebStorage.getInstance().deleteAllData();break;
@@ -254,6 +312,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause(){if(current!=null)current.onPause();if(ui!=null)ui.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(ui!=null)ui.onResume();if(current!=null)current.onResume();}
     @Override protected void onDestroy(){
+        releaseAudio();
         root.removeAllViews();for(WebView w:pages.values())w.destroy();pages.clear();ui.destroy();super.onDestroy();
     }
 }
