@@ -1,0 +1,44 @@
+name: Publish Kumo 1.10
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kumo-1.10.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node kumo/test-start.cjs
+          node tools/downloads.cjs
+          git diff --exit-code -- README.md README.en.md docs/downloads.md
+      - name: Verify Windows, Android, Linux and Chrome artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17147699954/zip" > windows.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17147712593/zip" > platforms.zip
+          sha256sum -c - <<'HASHES'
+          0e9254306acc3a464ae19b687f91fb371cd4a496d022386cc8b9393c84fd9a4a  windows.zip
+          1058255611389b80313a5a4cecd957b4938f5d1c4623209a7729b39800772349  platforms.zip
+          HASHES
+          mkdir assets
+          unzip windows.zip Kumo-Chromium-Setup-x64.exe -d assets
+          unzip platforms.zip KumoFlow-Android.apk KumoFlow-Android.zip KumoFlow-Chrome.zip KumoFlow-Linux.deb KumoFlow-Linux.tar.gz -d assets
+          cd assets
+          unzip -p KumoFlow-Android.zip KumoFlow-Android.apk | cmp - KumoFlow-Android.apk
+          test "$(dpkg-deb -f KumoFlow-Linux.deb Version)" = 1.10.0
+          test "$(unzip -p KumoFlow-Chrome.zip manifest.json | jq -r .version)" = 1.10.0
+          test "$(stat -c%s Kumo-Chromium-Setup-x64.exe)" -gt 180000000
+          test "$(ls Kumo* | wc -l)" = 6
+          sha256sum Kumo* | tee SHA256SUMS.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.10.0 assets/* --target "$GITHUB_SHA" --latest --notes-file RELEASE.md --title "Kumo Browser 1.10 · Windows, Linux, Android, Chrome"

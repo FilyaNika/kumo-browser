@@ -1,4 +1,4 @@
-# Kumo Browser 1.9
+# Kumo Browser 1.10
 
 [Страница релиза](https://github.com/FilyaNika/kumo-browser/releases/latest) · [Контрольные суммы SHA-256][hashes]
 
@@ -8,10 +8,10 @@
 | [Linux · TAR.GZ][tar] | Для запуска файла kumo-flow из распакованной папки с системным Chromium без Snap или Flatpak |
 | [Android · APK][android] | Android 8 и новее, системный WebView |
 | [Android · ZIP][androidzip] | Тот же APK с контрольной суммой |
-| [Windows · EXE][windows] | Установщик 1.9 для Windows x64, Chromium внутри |
-| [Chrome · ZIP][chrome] | Расширение новой вкладки 1.5 с боковой панелью |
+| [Windows · EXE][windows] | Установщик 1.10 для Windows x64, Chromium внутри |
+| [Chrome · ZIP][chrome] | Расширение новой вкладки 1.10 с боковой панелью |
 
-Android 1.6.2 подписан тестовым ключом, устанавливается отдельно как Kumo Browser и не переносит данные версий 1.3, 1.6 и 1.6.1. Сохраните прежнее приложение, если хотите оставить его данные. Установщик Windows без подписи издателя и автообновления.
+Android 1.10 подписан тестовым ключом, устанавливается отдельно как Kumo Browser и не переносит данные версий 1.3, 1.6, 1.6.1 и 1.6.2. Сохраните прежнее приложение, если хотите оставить его данные. Установщик Windows без подписи издателя и автообновления.
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe

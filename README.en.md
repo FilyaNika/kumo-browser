@@ -16,10 +16,10 @@ A black new tab with a moving cloud of 9,860 points, a dot clock and search shor
 
 ## Choose your edition
 
-- **[Linux 1.6][linux]** uses a separate profile with native system Chromium 120+. The Debian package includes an app menu entry. The [archive][tar] is for other distributions with a native Chromium package. Snap and Flatpak are unsupported.
-- **[Android 1.6.2][android]** uses Android System WebView on Android 8+. Chrome extensions are unavailable. This test-signed build installs as **Kumo Browser** alongside 1.3, 1.6 or 1.6.1. Keep your old app to retain its data. There is no automatic migration.
-- **[Windows 1.9][windows]** includes Chromium 159, a dedicated profile and a Kumo Browser launcher. Close Kumo before updating and replace old taskbar pins with the new desktop shortcut. The installer is unsigned and there are no automatic updates.
-- **[Chrome 1.5][chrome]** replaces the desktop new tab and adds a side panel. Chrome keeps its own window theme.
+- **[Linux 1.10][linux]** uses a separate profile with native system Chromium 120+. The Debian package includes an app menu entry. The [archive][tar] is for other distributions with a native Chromium package. Snap and Flatpak are unsupported.
+- **[Android 1.10][android]** uses Android System WebView on Android 8+. Chrome extensions are unavailable. This test-signed build installs as **Kumo Browser** alongside 1.3, 1.6, 1.6.1 or 1.6.2. Keep your old app to retain its data. There is no automatic migration.
+- **[Windows 1.10][windows]** includes Chromium 159, a dedicated profile and a Kumo Browser launcher. Close Kumo before updating and replace old taskbar pins with the new desktop shortcut. The installer is unsigned and there are no automatic updates.
+- **[Chrome 1.10][chrome]** replaces the desktop new tab and adds a side panel. Chrome keeps its own window theme.
 
 ## Inside Kumo
 
@@ -29,7 +29,7 @@ The search theme applies black backgrounds to supported results pages while leav
 
 Press Enter for your default engine, or try `!yt jazz`, `!gh rust` and `!wiki aurora`. The star lens opens Google AI Mode where available. Voice and image search depend on your device and provider.
 
-On Windows, open Music from the new tab settings. Select SoundCloud, Spotify, YouTube or YouTube Music and search for a track or paste a link. Start playback on the website. Keep the service tab open even after closing the panel. Controls depend on the website. Spotify may require sign-in and Widevine, which is not bundled. On Android, tap the note to select a track and tap again for controls. The other shortcuts open system downloads and your saved sites.
+Tap the dot weather widget to choose a city. Use the QR button in Music to continue a YouTube video from its current position on your phone. On desktop, open Music from the new tab settings. Select SoundCloud, Spotify, YouTube or YouTube Music and search for a track or paste a link. Start playback on the website. Keep the service tab open even after closing the panel. Controls depend on the website. Spotify may require sign-in and Widevine, which is not bundled. On Android, tap the note to search in a streaming app or browser, or use the page menu to share a link. The other shortcuts open system downloads and your saved sites.
 
 [android]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/KumoFlow-Android.apk
 [windows]: https://github.com/FilyaNika/kumo-browser/releases/latest/download/Kumo-Chromium-Setup-x64.exe
