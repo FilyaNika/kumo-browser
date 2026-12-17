@@ -9,6 +9,7 @@ mkdir -p out
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 cp -R assets "$dir/assets"
+node mobile.cjs "$dir/assets/start.html"
 node theme.cjs > "$dir/assets/theme.js"
 mkdir "$dir/classes" "$dir/dex"
 "$bt/aapt2" compile --dir res -o "$dir/res.zip"

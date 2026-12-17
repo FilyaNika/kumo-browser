@@ -17,7 +17,7 @@ install -Dm644 chrome/icon.png "$pkg/usr/share/icons/hicolor/128x128/apps/kumo-f
 cat > "$pkg/usr/share/applications/kumo-flow.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=Kumo Flow
+Name=Kumo Browser
 Exec=/usr/bin/kumo-flow
 Icon=kumo-flow
 StartupWMClass=KumoFlow
@@ -26,11 +26,11 @@ Terminal=false
 EOF
 cat > "$pkg/DEBIAN/control" <<'EOF'
 Package: kumo-flow
-Version: 1.6.0
+Version: 1.10.0
 Architecture: all
 Depends: chromium (>= 120), bash
 Maintainer: Kumo Flow <FilyaNika@users.noreply.github.com>
-Description: Kumo Flow desktop profile and new tab for Chromium
+Description: Kumo Browser desktop profile and new tab for Chromium
 EOF
 dpkg-deb --root-owner-group --build "$pkg" assets/KumoFlow-Linux.deb
 (cd kumo/extension && zip -qr ../../assets/KumoFlow-Chrome.zip .)

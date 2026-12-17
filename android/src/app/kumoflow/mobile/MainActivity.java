@@ -24,44 +24,46 @@ public final class MainActivity extends Activity {
     private void theme(WebView page){
         page.evaluateJavascript(themeScript+"("+unified+")",null);
     }
-    private android.media.MediaPlayer player;
-    private boolean ready;
-    private void releaseAudio(){
-        ready=false;
-        if(player!=null){player.release();player=null;}
+    // Keep the privileged menu offline. Only these two forecast endpoints are allowed.
+    private void weather(int key,String address){
+        if(address.length()>1400)return;
+        Uri uri=Uri.parse(address);
+        if(!"https".equals(uri.getScheme())||!(
+           "geocoding-api.open-meteo.com".equals(uri.getEncodedAuthority())&&"/v1/search".equals(uri.getPath())||
+           "api.open-meteo.com".equals(uri.getEncodedAuthority())&&"/v1/forecast".equals(uri.getPath())))return;
+        new Thread(()->{
+            String result="null";
+            javax.net.ssl.HttpsURLConnection c=null;
+            try{
+                c=(javax.net.ssl.HttpsURLConnection)new java.net.URL(address).openConnection();
+                c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(6000);
+                if(c.getResponseCode()==200){
+                    try(InputStream in=c.getInputStream();ByteArrayOutputStream data=new ByteArrayOutputStream()){
+                        int n;byte[] buf=new byte[4096];
+                        while((n=in.read(buf))!=-1){if(data.size()+n>100000)throw new IOException();data.write(buf,0,n);}
+                        result=new JSONObject(data.toString("UTF-8")).toString();
+                    }
+                }
+            }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+            final String json=result;
+            runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())ui.evaluateJavascript("window.receiveWeather("+key+","+json+")",null);});
+        }).start();
     }
-    private void chooseTrack(){
-        try{
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"),73);
-        }catch(ActivityNotFoundException e){Toast.makeText(this,"Нет файлового менеджера",Toast.LENGTH_SHORT).show();}
+    private void shareLink(WebView v){
+        if(v==null||!http(v.getUrl()))return;
+        final String page=v.getUrl();
+        Uri u=Uri.parse(page);
+        if(u.getUserInfo()!=null){message("Ссылка содержит данные входа");return;}
+        String video=u.getQueryParameter("v");
+        if(Arrays.asList("www.youtube.com","m.youtube.com","youtube.com").contains(u.getHost())&&"/watch".equals(u.getPath())&&video!=null&&video.matches("[a-zA-Z0-9_-]{1,64}")){
+            v.evaluateJavascript("Math.floor(document.querySelector('#movie_player video,video')?.currentTime||0)",t->{
+                if(!page.equals(v.getUrl())||isFinishing()||isDestroyed())return;
+                shareText("https://www.youtube.com/watch?v="+video+(t!=null&&t.matches("[1-9][0-9]{0,7}")?"&t="+t+"s":""));
+            });
+        }else shareText(page);
     }
-    private void music(){
-        if(!ready){chooseTrack();return;}
-        new android.app.AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Музыка")
-            .setItems(new String[]{player.isPlaying()?"Пауза":"Продолжить","Другой трек","Остановить"},(dialog,item)->{
-                if(item==1){chooseTrack();return;}
-                if(!ready)return;
-                if(item==2)releaseAudio();
-                else if(player.isPlaying())player.pause();else player.start();
-            }).show();
-    }
-    private void audioError(){
-        releaseAudio();
-        Toast.makeText(this,"Не удалось открыть трек",Toast.LENGTH_SHORT).show();
-    }
-    private void play(Uri uri){
-        if(uri==null||!"content".equals(uri.getScheme()))return;
-        releaseAudio();
-        player=new android.media.MediaPlayer();
-        try{
-            player.setOnPreparedListener(m->{if(m==player){ready=true;m.start();}});
-            player.setOnCompletionListener(m->{if(m==player)releaseAudio();});
-            player.setOnErrorListener((m,w,x)->{if(m==player)audioError();return true;});
-            player.setDataSource(this,uri);
-            player.prepareAsync();
-        }catch(IOException|RuntimeException e){audioError();}
+    private void shareText(String link){
+        launch(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link),"Поделиться ссылкой"));
     }
     private void voice(){
         Intent intent=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -121,7 +123,7 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Отмена",null).show();
     }
     private void about(){
-        String info="Kumo Browser 1.6.2 · Android\n\nAPK использует системный движок WebView. Внутри — интерфейс, код приложения и значки.\n\nРазрешение приложения — доступ в интернет. Системные приложения отвечают за камеру и диктовку.\n";
+        String info="Kumo Browser 1.10.0 · Android\n\nAPK использует системный движок WebView. Внутри — интерфейс, код приложения и значки.\n\nРазрешение приложения — доступ в интернет. Системные приложения отвечают за камеру и диктовку.\n";
         try{
             android.content.pm.PackageInfo web=WebView.getCurrentWebViewPackage();
             if(web!=null)info+="\nWebView "+web.versionName;
@@ -138,7 +140,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request==73){if(result==RESULT_OK&&data!=null)play(data.getData());return;}
+
         if(request==73&&result==RESULT_OK&&data!=null)confirmPhoto(data.getData());
         if(request==74&&capture!=null){
             Uri photo=capture;capture=null;
@@ -262,7 +264,13 @@ public final class MainActivity extends Activity {
         if(isFinishing()||isDestroyed())return;
         WebView v=pages.get(id);
         switch(cmd){
-            case "music":music();break;
+            case "weather":weather(id,url);break;
+            case "share":shareLink(v);break;
+            case "stream":
+                Uri link=Uri.parse(url);
+                if("https".equals(link.getScheme())&&Arrays.asList("soundcloud.com","www.youtube.com","music.youtube.com","open.spotify.com").contains(link.getEncodedAuthority()))
+                    if(!launch(new Intent(Intent.ACTION_VIEW,link)))message("Установите приложение сервиса или браузер");
+                break;
             case "downloads":
                 if(!launch(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS)))
                     Toast.makeText(this,"Откройте папку Загрузки в приложении Файлы",Toast.LENGTH_LONG).show();
@@ -312,7 +320,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause(){if(current!=null)current.onPause();if(ui!=null)ui.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(ui!=null)ui.onResume();if(current!=null)current.onResume();}
     @Override protected void onDestroy(){
-        releaseAudio();
+
         root.removeAllViews();for(WebView w:pages.values())w.destroy();pages.clear();ui.destroy();super.onDestroy();
     }
 }

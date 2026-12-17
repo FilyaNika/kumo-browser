@@ -1,7 +1,7 @@
 name: Build Kumo Linux and Android
 on:
   push:
-    branches: [platforms-16]
+    branches: [platforms-16, kumo-110]
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,6 +45,6 @@ jobs:
           xvfb-run -a node linux/smoke.cjs "$RUNNER_TEMP/deb/usr/bin/kumo-flow"
       - uses: actions/upload-artifact@v4
         with:
-          name: kumo-platforms
+          name: kumo-platforms-110
           path: assets/Kumo*
           compression-level: 0

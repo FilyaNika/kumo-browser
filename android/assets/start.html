@@ -434,7 +434,18 @@ function manage(){
 }
 const mobileClient=!!window.KumoMobile
 $('#downloads').onclick=()=>send('downloads')
-$('#music').onclick=()=>send('music')
+function field(label,value=''){
+ const row=document.createElement('label'),input=document.createElement('input')
+ row.className='k-field';input.value=value;row.append(label,input);actions.append(row);return input
+}
+function musicServices(){
+ openPanel('Музыка')
+ const q=field('Трек или исполнитель')
+ for(const [name,base,search] of [['SoundCloud','https://soundcloud.com/','search/sounds?q='],['Spotify','https://open.spotify.com/','search/'],['YouTube','https://www.youtube.com/','results?search_query='],['YouTube Music','https://music.youtube.com/','search?q=']]){
+  option(name,()=>{const query=q.value.trim();dismiss();send('stream',0,base+(query?search+encodeURIComponent(query):''))},'play')
+ }
+}
+$('#music').onclick=musicServices
 $('#quickSites').onclick=manage
 function notice(text){
  const element=$('#notice')
@@ -473,7 +484,7 @@ function browserSettings(){
  openPanel('Настройки браузера')
  if(mobileClient){
   option('Режим ИИ во внешнем браузере',()=>send('externalAI',0,$('#q').value.trim()),'spark')
-  option('Музыка',()=>send('music'))
+  option('Музыка',musicServices)
   option('Загрузки',()=>send('downloads'))
   option('Единая тема поиска · '+(pref.unified===false?'Выкл':'AMOLED'),()=>{pref.unified=pref.unified===false;sync()})
   option('О приложении',()=>send('about'),'cloud')
@@ -550,6 +561,8 @@ function hide(){panel.hidden=true;send('show',id)}
 function show(page){
  send('hide');panel.hidden=false;panel.replaceChildren()
  button('aside','Закрыть',hide,'left')
+ if(!page&&current()?.url)button('aside','Поделиться ссылкой',()=>{hide();send('share',id)},'right')
+ if(!page)button('aside','Музыка',()=>{hide();send('show',0);musicServices()},'play')
  if(page){button('aside','Очистить '+(page==='marks'?'закладки':'историю'),()=>{pref[page]=[];save();render();hide()});for(let u of pref[page])button('aside',u,()=>go(u))}
  else for(let [k,v] of Object.entries({marks:'Закладки',history:'История'}))button('aside',v,()=>show(k))
 }
