@@ -1,6 +1,6 @@
 // Keep the native toolbar as the only toolbar. Open Kumo tools from Settings.
 let kumoWindow
-chrome.windows.getCurrent().then(w=>kumoWindow=w.id)
+globalThis.chrome?.windows?.getCurrent().then(w=>kumoWindow=w.id)
 function panelActions(){
  for(const [label,page] of [['Музыка','music'],['Боковая панель','sites']]){
   option(label,async()=>{

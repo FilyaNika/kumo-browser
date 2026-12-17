@@ -2,15 +2,12 @@
 package main
 
 import (
-	"crypto/sha256"
-	"encoding/binary"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
-	"unicode/utf16"
 	"unsafe"
 )
 
@@ -19,23 +16,6 @@ func fail(msg string) {
 	text, _ := syscall.UTF16PtrFromString(msg)
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(text)), uintptr(unsafe.Pointer(title)), 16)
 	os.Exit(1)
-}
-
-// Match Chromium GenerateIdForPath on Windows so existing Kumo data stays in the same origin.
-func startURL(dir string) string {
-	if len(dir) > 1 && dir[1] == ':' {
-		dir = strings.ToUpper(dir[:1]) + dir[1:]
-	}
-	raw := []byte{}
-	for _, v := range utf16.Encode([]rune(dir)) {
-		raw = binary.LittleEndian.AppendUint16(raw, v)
-	}
-	digest := sha256.Sum256(raw)
-	id := make([]byte, 0, 32)
-	for _, b := range digest[:16] {
-		id = append(id, 'a'+(b>>4), 'a'+(b&15))
-	}
-	return "chrome-extension://" + string(id) + "/newtab.html"
 }
 func main() {
 	self, err := os.Executable()
@@ -52,9 +32,9 @@ func main() {
 			fail("Файлы Kumo не найдены. Установите браузер повторно.")
 		}
 	}
-
+	start := filepath.Join(ext, "newtab.html")
 	engine := filepath.Join(dir, "Chrome-bin", "chrome.exe")
-	for _, file := range []string{engine} {
+	for _, file := range []string{start, engine} {
 		if info, e := os.Stat(file); e != nil || !info.Mode().IsRegular() {
 			fail("Комплект Kumo Browser повреждён. Переустановите Kumo.")
 		}
@@ -68,8 +48,8 @@ func main() {
 		}
 	}
 	if len(args) == defaults {
-
-		args = append(args, "--new-window", startURL(ext))
+		landing := url.URL{Scheme: "file", Path: "/" + filepath.ToSlash(start), Fragment: "kumo-start"}
+		args = append(args, "--new-window", landing.String())
 	}
 	cmd := exec.Command(engine, args...)
 	cmd.Dir = dir

@@ -2,7 +2,7 @@ chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true})
 
 // Redirect only the branded local launch page. Never replace restored tabs.
 const target=chrome.runtime.getURL('newtab.html')
-const isStart=url=>/^file:\/\/\/.*\/Kumo-Start\.html#kumo-start$/i.test(url||'')
+const isStart=url=>/^file:\/\/\/.*\/(?:Kumo-Start|extension\/newtab)\.html#kumo-start$/i.test(url||'')
 const loading=new Set()
 async function loadStart(id){
  if(loading.has(id))return

@@ -36,6 +36,8 @@ replace('function resolve(s){','function resolve(s){const hit=shortcut(s);if(hit
 replace(" openPanel('Настройки браузера')",` openPanel('Настройки браузера')
  panelActions();extraSettings()`)
 js+='\n'+fs.readFileSync('features.js','utf8')
+replace('chrome.declarativeNetRequest.getEnabledRulesets().then','globalThis.chrome?.declarativeNetRequest?.getEnabledRulesets().then')
+js="if(location.protocol==='file:')document.title='Kumo';\n"+js
 // Take prefixes of a deterministic permutation so reduced counts cover the full surface.
 replace('sphere(90,172,mesh)',`function scatter(points){
  let seed=12345
