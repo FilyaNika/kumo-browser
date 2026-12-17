@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict")
 const tabs=[
- {id:0,url:"about:blank#kumo-start"},
+ {id:0,url:"file:///C:/Kumo%20Browser/Kumo-Start.html#kumo-start"},
  {id:1,url:"https://example.org/#kumo-start"},
  {id:2,url:"chrome://newtab/"},
  {id:3,url:"chrome://newtab/#kumo-start",pendingUrl:"https://example.org/"},
@@ -16,6 +16,6 @@ global.chrome={
 }
 require("./worker.js")
 setImmediate(()=>{
- assert.deepEqual(updated,[[0,"chrome-extension://test/newtab.html"],[2,"chrome-extension://test/newtab.html"]])
- console.log("Only startup and new-tab pages were replaced.")
+ assert.deepEqual(updated,[[0,"chrome-extension://test/newtab.html"]])
+ console.log("Only local startup pages were replaced.")
 })

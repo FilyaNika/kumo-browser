@@ -1,10 +1,10 @@
-Kumo Flow Chromium 1.5 Preview for Windows x64
+Kumo Browser 1.8 by FilyaNika Preview for Windows x64
 Chromium 159.0.8154.59 (Hibbiki build r1739869).
 https://github.com/Hibbiki/chromium-win64/releases/tag/v159.0.8154.59-r1739869
 Chromium copyright and license in LICENSE.chromium.
 Additional open-source notices are available at chrome://credits/
 Chromium sources: https://chromium.googlesource.com/chromium/src/+/159.0.8154.59/
-This preview has no built-in updater. Use the Kumo Flow Chromium shortcut.
+This preview has no built-in updater. Use the Kumo Browser shortcut.
 The bundled extension replaces the new tab page and styles search pages locally.
 No Google Chrome installation is required.
-The Windows build uses Kumo application icons and the bundled AMOLED theme.
+The Windows build uses Kumo application icons and a local startup page.

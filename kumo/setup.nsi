@@ -1,6 +1,6 @@
 Unicode true
 !include "MUI2.nsh"
-Name "Kumo Browser 1.7"
+Name "Kumo Browser 1.8"
 OutFile "Kumo-Chromium-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Kumo Flow Chromium"
 InstallDirRegKey HKCU "Software\KumoFlowChromium" "InstallDir"
@@ -8,7 +8,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID zlib
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
-!define MUI_WELCOMEPAGE_TEXT "Kumo Browser 1.7 для Windows x64 включает Chromium 159, новую вкладку Kumo и единую тёмную тему для поиска.$\r$\n$\r$\nЗакройте Kumo перед обновлением. В профиле Kumo появятся тёмная панель и кнопки загрузок и закладок. Автоматического обновления нет.$\r$\n$\r$\nДля запуска используйте ярлык Kumo Browser."
+!define MUI_WELCOMEPAGE_TEXT "Kumo Browser 1.8 для Windows x64 включает Chromium 159, новую вкладку Kumo и единую тёмную тему для поиска.$\r$\n$\r$\nЗакройте Kumo перед обновлением. В профиле Kumo появятся тёмная панель и кнопки загрузок и закладок. Автоматического обновления нет.$\r$\n$\r$\nДля запуска используйте ярлык Kumo Browser."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -40,6 +40,7 @@ Section
   File /r "Chrome-bin"
   File /r "extension"
   File "Kumo Browser.exe"
+  File "Kumo-Start.html"
   Delete "$INSTDIR\amoled\manifest.json"
   RMDir "$INSTDIR\amoled"
   InitPluginsDir
@@ -55,14 +56,16 @@ Section
   CreateShortCut "$SMPROGRAMS\Kumo Browser.lnk" "$INSTDIR\Kumo Browser.exe" '' "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\KumoFlowChromium" "InstallDir" "$INSTDIR"
   !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KumoFlowChromium"
+  WriteRegStr HKCU "${REGKEY}" "Publisher" "FilyaNika"
   WriteRegStr HKCU "${REGKEY}" "DisplayName" "Kumo Browser"
-  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "1.7.0"
+  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "1.8.0"
   WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Uninstall-Kumo.exe"'
 SectionEnd
 Section "Uninstall"
   SetShellVarContext current
   !include "remove.nsh"
+  Delete "$INSTDIR\Kumo-Start.html"
   Delete "$INSTDIR\Kumo Browser.exe"
   Delete "$DESKTOP\Kumo Browser.lnk"
   Delete "$SMPROGRAMS\Kumo Browser.lnk"

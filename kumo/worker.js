@@ -1,21 +1,24 @@
 chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true})
 
-// Chromium can open the built-in page before the unpacked extension registers.
-// Handle only the marker or the built-in new tab. Do not disturb restored sites or external URLs.
+// Redirect only the branded local launch page. Never replace restored tabs.
 const target=chrome.runtime.getURL('newtab.html')
-const isStart=url=>url==='about:blank#kumo-start'||/^chrome(?:-search)?:\/\/(?:newtab|new-tab-page|local-ntp)\/(?:local-ntp.html)?(?:#kumo-start)?$/.test(url||'')
+const isStart=url=>/^file:\/\/\/.*\/Kumo-Start\.html#kumo-start$/i.test(url||'')
+const loading=new Set()
 async function loadStart(id){
- try {
+ if(loading.has(id))return
+ loading.add(id)
+ try{
   const tab=await chrome.tabs.get(id)
   if(isStart(tab.pendingUrl||tab.url))await chrome.tabs.update(id,{url:target})
- }catch{/* Closed before navigation. */}
+ }catch{/* Tab closed during startup. */}
+ finally{loading.delete(id)}
 }
 async function recover(){
- const tabs=await chrome.tabs.query({})
- for(const tab of tabs)if(isStart(tab.pendingUrl||tab.url))await loadStart(tab.id)
+ for(const tab of await chrome.tabs.query({}))if(isStart(tab.pendingUrl||tab.url))loadStart(tab.id)
 }
-function ready(){recover();setTimeout(recover,1200);setTimeout(recover,3200)}
-chrome.runtime.onInstalled.addListener(ready)
-chrome.runtime.onStartup.addListener(ready)
-chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url==='about:blank#kumo-start')loadStart(id)})
-ready()
+chrome.runtime.onInstalled.addListener(recover)
+chrome.runtime.onStartup.addListener(recover)
+chrome.tabs.onUpdated.addListener((id,change,tab)=>{
+ if(isStart(change.url||tab?.url))loadStart(id)
+})
+recover()

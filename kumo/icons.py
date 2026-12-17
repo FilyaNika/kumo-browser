@@ -29,7 +29,7 @@ for i in range(count):
     group.extend(ico[off:off+12]+struct.pack("<H",801+i))
 
 # Only replace the main app artwork. Keep incognito and document icons.
-for file,key in [('Chrome-bin/chrome.exe',c.c_wchar_p('IDR_MAINFRAME')),
+for file,key in [('Kumo Browser.exe',1),('Chrome-bin/chrome.exe',c.c_wchar_p('IDR_MAINFRAME')),
                  ('Chrome-bin/159.0.8154.59/chrome.dll',101)]:
     h = begin(str(Path(file).resolve()),False)
     check(h)

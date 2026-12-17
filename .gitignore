@@ -16,3 +16,10 @@ android/out/
 *.apk
 *.idsig
 dist*/
+
+kumo/extension/
+kumo/Chrome-bin/
+kumo/*.exe
+kumo/icon.ico
+kumo/chrome.7z
+kumo/remove.nsh

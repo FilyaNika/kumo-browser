@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [browser-171]
+    branches: [kumo-18-preview]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
@@ -24,14 +24,16 @@ jobs:
           if ((Get-FileHash chrome.7z).Hash -ne '3727dc7b3a9f2829264d7ef4c6e312140ee9503027e7696f13d1d3cf2b00be97') { throw 'Checksum mismatch' }
           7z x chrome.7z -bso0
           Copy-Item ../build/icon.ico icon.ico
-          python icons.py
-          if ($LASTEXITCODE) {throw 'Branding failed'}
           go build -trimpath -o kumo-window.exe profile.go
           if ($LASTEXITCODE) {throw 'Window setup failed'}
           ./kumo-window.exe
           if ($LASTEXITCODE) {throw 'Preferences failed'}
           go build -trimpath -ldflags "-H=windowsgui" -o "Kumo Browser.exe" launcher.go
           if ($LASTEXITCODE) {throw 'Launcher failed'}
+          python icons.py
+          if ($LASTEXITCODE) {throw 'Branding failed'}
+          node test-start.cjs
+          if ($LASTEXITCODE) {throw 'Startup unit failed'}
           node prepare.cjs
           node --check extension/nova.js
           node --check extension/search.js
@@ -58,11 +60,18 @@ jobs:
           if (!(Test-Path "$dest\Kumo Browser.exe")) {throw 'Missing launcher'}
           foreach ($round in 1,2) {
             Start-Process "$desktop\Kumo Browser.lnk"
-            Start-Sleep 8
-            $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
+            $seen = ''
+            $until = (Get-Date).AddSeconds(18)
+            do {
+              Start-Sleep -Milliseconds 100
+              $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
+              $title = $window.MainWindowTitle
+              if ($title -and $title -ne $seen) {Write-Host "Observed $title"; $seen=$title}
+              if ($title -match 'Google|New Tab|Новая вкладка') {throw 'Unexpected default page'}
+            } until ($title -like 'Kumo Browser - *' -or (Get-Date) -gt $until)
             if (!$window) {throw 'No Chromium window'}
             Write-Host "Launch $round title $($window.MainWindowTitle)"
-            if ($window.MainWindowTitle -notlike '*Kumo*') {
+            if ($window.MainWindowTitle -notlike 'Kumo Browser - *') {
               $window.CloseMainWindow() | Out-Null
               Start-Sleep 4
               Get-ChildItem "$profileDir" -Filter "*Preferences" | ForEach-Object {
@@ -80,6 +89,6 @@ jobs:
           if ($LASTEXITCODE) {throw "Installed browser test failed"}
       - uses: actions/upload-artifact@v4
         with:
-          name: Kumo-Window-17
+          name: Kumo-Window-18
           path: kumo/Kumo-Chromium-Setup-x64.exe
           compression-level: 0

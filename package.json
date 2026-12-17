@@ -4,7 +4,7 @@
   "description": "A monochrome Chromium browser with a living particle cloud",
   "version": "1.3.0",
   "private": true,
-  "author": "Kumo Flow",
+  "author": "FilyaNika",
   "main": "main.cjs",
   "scripts": {
     "start": "cargo build --release && electron .",
