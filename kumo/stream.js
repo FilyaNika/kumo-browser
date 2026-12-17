@@ -32,7 +32,7 @@
   if(op==='seek'&&seek&&Number.isFinite(value))m.currentTime=m.duration*Math.min(1,Math.max(0,value))
   const playing=m?!m.paused:sc?toggle?.classList.contains('playing'):/pause|пауз|приостанов/i.test(toggle?.getAttribute('aria-label')||toggle?.title||'')
   return {title:(title?.textContent.trim()||document.title).slice(0,160),artist:artist?.textContent.trim().slice(0,120),playing:!!playing,
-   ready:can(toggle)||!!m,prev:can(prev)||(youtube&&seek),restart:youtube&&!can(prev)&&seek,next:can(next),duration:seek?m.duration:0,elapsed:seek?m.currentTime:0}
+   ready:can(toggle)||!!m,prev:can(prev)||(youtube&&seek),restart:youtube&&!can(prev)&&seek,next:can(next),duration:seek?m.duration:0,elapsed:m&&Number.isFinite(m.currentTime)?m.currentTime:0}
  }
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if(sender.id!==chrome.runtime.id||msg?.type!=='kumo-media')return

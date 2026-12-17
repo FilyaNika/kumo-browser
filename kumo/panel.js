@@ -59,6 +59,12 @@ $('#go').onclick=async()=>{
  if(!id)return open('https://'+catalog[selected][1]+'/',selected)
  try{const tab=await chrome.tabs.get(id);if(index(tab.url)===selected)await chrome.tabs.update(id,{active:true})}catch{refresh()}
 }
+$('#transfer').onclick=async()=>{
+ const box=$('#handoff')
+ if(box.hasChildNodes()){box.replaceChildren();return}
+ try{const tab=await chrome.tabs.get(id);if(index(tab.url)===selected)await showQR(tab,box)}
+ catch(e){box.textContent=e.message}
+}
 $('#source').onchange=e=>{choose(selected,Number(e.target.value));locked=true}
 async function send(op,value){
  if(!id)return {}
@@ -86,6 +92,10 @@ async function refresh(){
  if(!current)locked=false
  const watch=t=>selected===2&&/^https:\/\/www\.youtube\.com\/(watch|shorts|live)/.test(t.url)
  const tab=locked?current:tabs.find(t=>t.audible&&t.active)||tabs.find(t=>t.audible)||tabs.find(t=>t.active&&watch(t))||(current&&watch(current)?current:null)||tabs.find(watch)||current||tabs[0]
+ $('#transfer').hidden=!tab
+ if(id!==tab?.id||$('#handoff').dataset.url!==(tab?.url||'')){
+  $('#handoff').replaceChildren();$('#handoff').dataset.url=tab?.url||''
+ }
  id=tab?.id
  const state=await send('state')
  if(seq!==epoch)return

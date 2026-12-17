@@ -167,19 +167,41 @@ tool('Снимок всей страницы · PNG',async b=>{
  }
 })
 const qrBox=document.createElement('div')
-tool('Передать ссылку · QR',async()=>{
- const tab=await site()
- const u=new URL(tab.url)
- if(u.username||u.password)throw Error('Ссылка с паролем недоступна')
+function handoff(url,seconds){
+ const u=new URL(url)
+ if(!/^https?:$/.test(u.protocol)||u.username||u.password)throw Error('Нужна ссылка HTTP или HTTPS без пароля')
+ if(u.origin==='https://www.youtube.com'&&u.pathname==='/watch'&&u.searchParams.get('v')&&Number.isFinite(seconds)&&seconds>=1){
+  const clean=new URL('https://www.youtube.com/watch')
+  clean.searchParams.set('v',u.searchParams.get('v'))
+  clean.searchParams.set('t',Math.floor(seconds)+'s')
+  return clean
+ }
+ return u
+}
+tool('Передать ссылку · QR',async()=>showQR(await site(),qrBox))
+async function showQR(tab,box){
+ box.replaceChildren()
+ let seconds
+ if(tab.url.startsWith('https://www.youtube.com/watch?')){
+  const state=await chrome.tabs.sendMessage(tab.id,{type:'kumo-media',op:'state'},{frameId:0}).catch(()=>null)
+  seconds=state?.elapsed
+  if((await chrome.tabs.get(tab.id)).url!==tab.url)throw Error('Страница изменилась. Повторите ещё раз.')
+ }
+ const u=handoff(tab.url,seconds)
+
  try{
   const code=qrcode(0,'M');code.addData(u.href);code.make()
   const img=new Image()
   img.src=code.createDataURL(5,20);img.alt='QR для '+u.hostname
   img.style.cssText='width:100%;max-width:340px;image-rendering:pixelated'
   const caption=document.createElement('p');caption.textContent=u.hostname+' · '+u.href.length+' знаков. Код содержит полную ссылку.'
-  qrBox.replaceChildren(img,caption);qrBox.scrollIntoView({block:'nearest'})
+  if(seconds>=1&&u.searchParams.has('t'))caption.textContent='Продолжить с '+Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')+' · YouTube'
+  const copy=document.createElement('button')
+  copy.textContent='Скопировать ссылку'
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(u.href);copy.textContent='Скопировано'}catch{caption.textContent=u.href;caption.style.overflowWrap='anywhere'}}
+  box.replaceChildren(img,caption,copy);box.scrollIntoView({block:'nearest'})
  }catch{throw Error('Ссылка слишком длинная для QR-кода')}
-})
+}
 helper.append(qrBox)
 chrome.tabs.onActivated.addListener(()=>qrBox.replaceChildren())
 chrome.tabs.onUpdated.addListener((id,changes,t)=>{if(changes.url&&t.active)qrBox.replaceChildren()})

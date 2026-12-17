@@ -64,6 +64,11 @@ async function run(){
      await panel.locator('#toggle').click()
      await movie.waitForFunction(x=>document.querySelector('#movie_player video').paused===x,paused,{timeout:5000})
     }
+    await movie.waitForFunction(()=>document.querySelector('#movie_player video').currentTime>1.1,null,{timeout:6500})
+    await panel.locator('#transfer').click()
+    await panel.waitForSelector('#handoff img',{timeout:5000})
+    assert.match(await panel.locator('#handoff p').innerText(),/Продолжить с/)
+    console.log('Timed QR passed')
     await movie.close()
     console.log('YouTube pause/resume OK with two tabs and two video elements')
    }

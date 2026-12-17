@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [kumo-181-window, kumo-19-music, kumo-191-home]
+    branches: [kumo-181-window, kumo-19-music, kumo-191-home, kumo-110]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
@@ -93,7 +93,7 @@ jobs:
           if ($LASTEXITCODE) {throw "Installed browser test failed"}
       - uses: actions/upload-artifact@v4
         with:
-          name: Kumo-Window-191
+          name: Kumo-Window-110
           path: kumo/Kumo-Chromium-Setup-x64.exe
           compression-level: 0
       - uses: actions/upload-artifact@v4
