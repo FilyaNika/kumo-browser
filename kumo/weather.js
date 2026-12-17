@@ -14,7 +14,7 @@
   const icon=code===0?sun:snowy?snow:code>=51?rain:cloud
   const desc=code===0?'Ясно':snowy?'Снег':code>=95?'Гроза':code>=51?'Дождь':code>=45?'Туман':'Облачно'
   const value=data?String(Math.round(data.temp))+'°':city?'--°':'+'
-  const pitch=11.8
+  const pitch=value.length===4?9:11.8
   ctx.setTransform(3,0,0,3,0,0);ctx.clearRect(0,0,300,86);ctx.fillStyle='#fafafa'
   function draw(rows,n,x){
    rows.forEach((bits,y)=>{for(let c=0;c<n;c++)if(bits&(1<<(n-c-1))){
@@ -22,7 +22,7 @@
    }})
   }
   let x=300-(value.length*6-1)*pitch
-  if(x>=100)draw(icon,7,x-103)
+  if(x>=96)draw(icon,7,x-96)
   for(const ch of value){draw(letters[ch]||glyphs[+ch],5,x);x+=pitch*6}
   const stale=data&&Date.now()-data.at>3600000
   caption.textContent=!city?'Выбрать город':city.name+' · '+(data?(stale?'Сохранено':desc):busy?'Обновление':'Нет данных')

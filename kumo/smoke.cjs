@@ -49,20 +49,23 @@ async function run(){
    await panel.locator('#toggle').click({timeout:7500})
    await musicTab.waitForFunction(()=>document.title==='12345',null,{timeout:6000})
    if(i===2){
-    await musicTab.route('**/watch*',r=>r.fulfill({contentType:'text/html',body:'<ytd-watch-flexy><div id="movie_player"><video muted></video></div><div id="below"></div></ytd-watch-flexy>'}))
-    await musicTab.goto('https://www.youtube.com/watch?v=test')
-    await musicTab.bringToFront()
-    await musicTab.evaluate(()=>{
-     const canvas=document.createElement('canvas'),v=document.querySelector('video')
-     v.srcObject=canvas.captureStream(10);v.play()
+    const movie=await c.newPage()
+    await movie.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<title>Watch test</title><video muted></video><div id="movie_player"><video class="html5-main-video" muted></video><button class="ytp-play-button">ignored</button></div>'}))
+    await movie.goto('https://www.youtube.com/watch?v=test')
+    await movie.evaluate(async()=>{
+     const canvas=document.createElement('canvas'),v=document.querySelector('#movie_player video')
+     v.srcObject=canvas.captureStream(10)
      setInterval(()=>{canvas.getContext('2d').fillRect(0,0,10,10)},100)
+     await v.play()
     })
-    await musicTab.waitForFunction(()=>document.querySelector('video').readyState>=2,null,{timeout:6000})
-    await musicTab.locator('#kumo-movie button').click({timeout:6000})
-    await musicTab.waitForFunction(()=>!!document.pictureInPictureElement,null,{timeout:5000})
-    await musicTab.locator('#kumo-movie button').click()
-    await musicTab.waitForFunction(()=>!document.pictureInPictureElement)
-    console.log('Video PiP fixture OK')
+    await panel.bringToFront()
+    await panel.waitForFunction(()=>document.querySelector('#track').textContent==='Watch test',null,{timeout:8000})
+    for(const paused of [true,false]){
+     await panel.locator('#toggle').click()
+     await movie.waitForFunction(x=>document.querySelector('#movie_player video').paused===x,paused,{timeout:5000})
+    }
+    await movie.close()
+    console.log('YouTube pause/resume OK with two tabs and two video elements')
    }
    await musicTab.close()
    console.log('Stream control fixture OK',host)

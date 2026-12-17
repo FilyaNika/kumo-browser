@@ -24,14 +24,14 @@ const catalog=[
  ['YT Music','music.youtube.com','/search?q=']
 ]
 const index=url=>{try{const u=new URL(url);return catalog.findIndex(s=>u.origin==='https://'+s[1])}catch{return -1}}
-let selected=Math.max(0,catalog.findIndex(s=>s[1]===localStorage.musicHost)),id,auto=true,epoch=0,playing=false,drag=false
+let selected=Math.max(0,catalog.findIndex(s=>s[1]===localStorage.musicHost)),id,locked=false,auto=true,epoch=0,playing=false,drag=false
 const beats=new BroadcastChannel('kumo-beat')
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
 function icon(key,d){$('#'+key).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
 icon('prev','M4 4h3v16H4zm16 0L8 12l12 8z')
 icon('next','M17 4h3v16h-3zM4 4l12 8-12 8z')
 function choose(i,tab){
- selected=i;localStorage.musicHost=catalog[i][1];id=tab;auto=false;epoch++;refresh()
+ locked=false;selected=i;localStorage.musicHost=catalog[i][1];id=tab;auto=false;epoch++;refresh()
 }
 catalog.forEach(([name],i)=>{
  const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('#services').append(b)
@@ -59,14 +59,14 @@ $('#go').onclick=async()=>{
  if(!id)return open('https://'+catalog[selected][1]+'/',selected)
  try{const tab=await chrome.tabs.get(id);if(index(tab.url)===selected)await chrome.tabs.update(id,{active:true})}catch{refresh()}
 }
-$('#source').onchange=e=>choose(selected,Number(e.target.value))
+$('#source').onchange=e=>{choose(selected,Number(e.target.value));locked=true}
 async function send(op,value){
  if(!id)return {}
- try{return await chrome.tabs.sendMessage(id,{type:'kumo-media',op,value},{frameId:0})||{}}catch{return {}}
+ try{return await chrome.tabs.sendMessage(id,{type:'kumo-media',op,value},{frameId:0})||{}}catch{return {error:true}}
 }
 for(const op of ['prev','toggle','next'])$('#'+op).onclick=async()=>{
  const state=await send(op)
- if(state.error)return $('#go').click()
+ if(state.error){$('#help').textContent='Обновите вкладку сервиса и запустите трек на сайте.';return}
  refresh()
 }
 $('#seek').oninput=()=>{drag=true}
@@ -82,7 +82,10 @@ async function refresh(){
   selected=index(first.url);id=first.id;auto=false
  }
  const tabs=all.filter(t=>index(t.url)===selected)
- const tab=tabs.find(t=>t.id===id)||tabs.find(t=>t.audible)||tabs[0]
+ const current=tabs.find(t=>t.id===id)
+ if(!current)locked=false
+ const watch=t=>selected===2&&/^https:\/\/www\.youtube\.com\/(watch|shorts|live)/.test(t.url)
+ const tab=locked?current:tabs.find(t=>t.audible&&t.active)||tabs.find(t=>t.audible)||tabs.find(t=>t.active&&watch(t))||(current&&watch(current)?current:null)||tabs.find(watch)||current||tabs[0]
  id=tab?.id
  const state=await send('state')
  if(seq!==epoch)return
@@ -100,6 +103,8 @@ async function refresh(){
  $('#artist').textContent=state.artist||(tab?name:'Поиск по музыке')
  $('#go').textContent=tab?'К вкладке · '+name:'Открыть '+name
  $('#controls').hidden=!state.ready
+ $('#prev').title=state.restart?'С начала':'Предыдущий трек'
+ $('#prev').setAttribute('aria-label',$('#prev').title)
  $('#prev').disabled=!state.prev;$('#next').disabled=!state.next
  const label=playing?'Пауза':'Воспроизвести'
  if($('#toggle').getAttribute('title')!==label){
@@ -111,7 +116,7 @@ async function refresh(){
   $('#seek').value=1000*state.elapsed/state.duration
   $('#elapsed').textContent=time(state.elapsed);$('#duration').textContent=time(state.duration)
  }
- $('#help').textContent=(state.ready?'Музыка продолжит играть, если закрыть панель.':'Запустите трек на сайте. Оставьте вкладку открытой.')+(selected===1?' Для Spotify могут понадобиться вход и Widevine.':'')
+ $('#help').textContent=state.error?'Обновите вкладку сервиса и запустите трек на сайте.':(state.ready?'Музыка продолжит играть, если закрыть панель.':'Запустите трек на сайте. Оставьте вкладку открытой.')+(selected===1?' Для Spotify могут понадобиться вход и Widevine.':'')
 }
 new MutationObserver(refresh).observe($('#player'),{attributes:true,attributeFilter:['hidden']})
 document.addEventListener('visibilitychange',refresh)
