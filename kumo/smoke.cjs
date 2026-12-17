@@ -45,7 +45,7 @@ async function run(){
   await panel.close()
   await p.bringToFront()
   await p.locator('#options').click()
-  assert(await p.getByText('Настройки Chromium',{exact:true}).isVisible())
+  assert(await p.getByText('Системные настройки',{exact:true}).isVisible())
   await p.evaluate(async()=>{
    pref.shortcuts=[command('Test','!map','https://example.org/?q={query}')]
    if(resolve('!map а +')!=='https://example.org/?q=%D0%B0%20%2B')throw Error('Shortcut')
