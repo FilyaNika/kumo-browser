@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [kumo-181-window]
+    branches: [kumo-181-window, kumo-19-music]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
