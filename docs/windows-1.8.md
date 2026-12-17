@@ -1,6 +1,6 @@
 # Kumo Browser 1.8 · Windows x64
 
-Автор проекта — **FilyaNika**. Это тестовая сборка. Стабильная версия остаётся в Releases.
+Автор проекта — **FilyaNika**. [Скачать установщик Windows x64](https://github.com/FilyaNika/kumo-browser/releases/download/v1.8.0/Kumo-Chromium-Setup-x64.exe)
 
 ## Запуск
 

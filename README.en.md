@@ -18,7 +18,7 @@ A black new tab with a moving cloud of 9,860 points, a dot clock and search shor
 
 - **[Linux 1.6][linux]** uses a separate profile with native system Chromium 120+. The Debian package includes an app menu entry. The [archive][tar] is for other distributions with a native Chromium package. Snap and Flatpak are unsupported.
 - **[Android 1.6.2][android]** uses Android System WebView on Android 8+. Chrome extensions are unavailable. This test-signed build installs as **Kumo Browser** alongside 1.3, 1.6 or 1.6.1. Keep your old app to retain its data. There is no automatic migration.
-- **[Windows 1.7][windows]** includes Chromium 159, a dedicated profile and a Kumo Browser launcher. Close Kumo before updating and replace old taskbar pins with the new desktop shortcut. The installer is unsigned and there are no automatic updates.
+- **[Windows 1.8][windows]** includes Chromium 159, a dedicated profile and a Kumo Browser launcher. Close Kumo before updating and replace old taskbar pins with the new desktop shortcut. The installer is unsigned and there are no automatic updates.
 - **[Chrome 1.5][chrome]** replaces the desktop new tab and adds a side panel. Chrome keeps its own window theme.
 
 ## Inside Kumo
