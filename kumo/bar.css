@@ -14,3 +14,8 @@ body.start :is(button,input,#kumo-tools button,#links a,#links span,.field,dialo
 body.start input::placeholder{color:#fff;opacity:1}
 body.start input:focus{outline:none!important;box-shadow:none!important}
 body.start .field:focus-within{border-color:#555!important}
+.k-field{display:grid;gap:6px;color:white;font:13px system-ui;margin:9px 5px}
+.k-field input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #333;border-radius:12px;background:#090909;color:white;font:14px system-ui;accent-color:white}
+.k-field input:focus{border-color:#888;outline:0}
+.k-help{color:#ccc;font:13px/1.5 system-ui;margin:10px 6px;overflow-wrap:anywhere}
+#k-update{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:black;color:white;border:1px solid #444;border-radius:20px;padding:10px 15px;z-index:20}
