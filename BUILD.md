@@ -8,7 +8,7 @@
 - Android требует Node.js 20+, JDK 17, Android SDK 35, Build Tools 35.0.0 и zip. Задайте ANDROID_HOME и выполните `bash android/build.sh`. Результат в android/out/KumoFlow.apk. Для постоянной подписи задайте KUMO_KEYSTORE и KUMO_STORE_PASS вне репозитория. По умолчанию локально создаётся тестовый ключ. На новом временном раннере получится другая подпись.
 - Для проверки интерфейса используются Playwright, Chromium и тестовые страницы. Проверка мобильного интерфейса имитирует мост Android. Она не запускает нативный плеер и камеру.
 
-## Windows 1.7 · Chromium
+## Windows 1.8 · Chromium
 
 [Сборка Chromium и проверка установщика](kumo/README.md). В GitHub Releases публикуется Kumo-Chromium-Setup-x64.exe.
 
@@ -22,8 +22,8 @@
 
 Понадобятся Node.js 24 с npm, Rust stable для MSVC, Visual Studio Build Tools с компонентами C++ и Windows SDK. Первая сборка загружает зависимости через интернет.
 
-- `Start.cmd` запускает режим разработки.
-- `Build.cmd` тестирует проект и собирает Windows-версии.
+- `npm start` запускает старую сборку Electron.
+- Для Chromium используйте `Build.cmd` в чистой копии репозитория Windows x64 с Go, 7z, Node.js, Python 3 и NSIS. `Start.cmd` запускает установленную сборку Kumo.
 - Для ручного запуска из корня достаточно команд ниже.
 
 ```powershell
