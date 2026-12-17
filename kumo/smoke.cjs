@@ -17,6 +17,14 @@ async function run(){
   assert.equal(await p.locator('#kumo-tools').count(),0)
   assert.equal(await p.locator('#search .field').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)')
   try{require('child_process').execFileSync('powershell.exe',['-NoProfile','-File','palette.ps1'],{stdio:'inherit'})}catch{console.log('Palette check unavailable')}
+  await p.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'Казань',id:1,country:'Россия',latitude:55.8,longitude:49.1}]}}))
+  await p.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:{temperature_2m:-12,weather_code:71}}}))
+  await p.locator('#weather').click()
+  await p.locator('.k-field input').fill('Казань')
+  await p.getByText('Найти город',{exact:true}).click()
+  await p.getByText('Казань · Россия',{exact:true}).click()
+  await p.waitForFunction(()=>document.querySelector('#weather').title.includes('-12°C'))
+  console.log('Weather fixture OK')
   await p.locator('#options').click()
   await p.getByRole('button',{name:'Музыка',exact:true}).click()
   await p.waitForFunction(async()=> (await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length>0)
@@ -40,6 +48,22 @@ async function run(){
    await panel.waitForFunction(t=>document.querySelector('#track').textContent===t,'Track '+i,{timeout:7500})
    await panel.locator('#toggle').click({timeout:7500})
    await musicTab.waitForFunction(()=>document.title==='12345',null,{timeout:6000})
+   if(i===2){
+    await musicTab.route('**/watch*',r=>r.fulfill({contentType:'text/html',body:'<ytd-watch-flexy><div id="movie_player"><video muted></video></div><div id="below"></div></ytd-watch-flexy>'}))
+    await musicTab.goto('https://www.youtube.com/watch?v=test')
+    await musicTab.bringToFront()
+    await musicTab.evaluate(()=>{
+     const canvas=document.createElement('canvas'),v=document.querySelector('video')
+     v.srcObject=canvas.captureStream(10);v.play()
+     setInterval(()=>{canvas.getContext('2d').fillRect(0,0,10,10)},100)
+    })
+    await musicTab.waitForFunction(()=>document.querySelector('video').readyState>=2,null,{timeout:6000})
+    await musicTab.locator('#kumo-movie button').click({timeout:6000})
+    await musicTab.waitForFunction(()=>!!document.pictureInPictureElement,null,{timeout:5000})
+    await musicTab.locator('#kumo-movie button').click()
+    await musicTab.waitForFunction(()=>!document.pictureInPictureElement)
+    console.log('Video PiP fixture OK')
+   }
    await musicTab.close()
    console.log('Stream control fixture OK',host)
   }

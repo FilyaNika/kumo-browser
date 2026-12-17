@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [kumo-181-window, kumo-19-music]
+    branches: [kumo-181-window, kumo-19-music, kumo-191-home]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
@@ -71,7 +71,7 @@ jobs:
               $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
               $title = $window.MainWindowTitle
               if ($title -and $title -ne $seen) {Write-Host "Observed $title"; $seen=$title}
-              if ($title -match 'Google|New Tab|Новая вкладка') {throw 'Unexpected default page'}
+              if ($title -match 'Google|New Tab|Новая вкладка|Запуск') {throw 'Unexpected default page'}
             } until ($title -like 'Kumo Browser' -or (Get-Date) -gt $until)
             if (!$window) {throw 'No Chromium window'}
             Write-Host "Launch $round title $($window.MainWindowTitle)"
@@ -93,7 +93,7 @@ jobs:
           if ($LASTEXITCODE) {throw "Installed browser test failed"}
       - uses: actions/upload-artifact@v4
         with:
-          name: Kumo-Window-190
+          name: Kumo-Window-191
           path: kumo/Kumo-Chromium-Setup-x64.exe
           compression-level: 0
       - uses: actions/upload-artifact@v4

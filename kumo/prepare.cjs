@@ -4,11 +4,11 @@ fs.cpSync('../chrome','extension',{recursive:true})
 const manifest=JSON.parse(fs.readFileSync('extension/manifest.json'))
 fs.writeFileSync('extension/rules.json',JSON.stringify(require('./rules.cjs')))
 const matches=require('./hosts.json').map(h=>'https://'+h+'/*')
-Object.assign(manifest,{version:'1.9.0',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
- content_scripts:[{matches:['https://www.youtube.com/*','https://music.youtube.com/*','https://open.spotify.com/*','https://soundcloud.com/*'],js:['stream.js'],run_at:'document_idle'},{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
-for(const file of ['stream.js','search.css','search.js','bar.js','bar.css','panel.js','tools.js','qrcode.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
+Object.assign(manifest,{version:'1.9.1',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*','https://geocoding-api.open-meteo.com/*','https://api.open-meteo.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
+ content_scripts:[{matches:['https://www.youtube.com/*'],js:['video.js'],run_at:'document_idle'},{matches:['https://www.youtube.com/*','https://music.youtube.com/*','https://open.spotify.com/*','https://soundcloud.com/*'],js:['stream.js'],run_at:'document_idle'},{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
+for(const file of ['video.js','weather.js','stream.js','search.css','search.js','bar.js','bar.css','panel.js','tools.js','qrcode.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
 const page='extension/newtab.html'
-fs.writeFileSync(page,fs.readFileSync(page,'utf8').replace(/<title>[^<]*<\/title>/,'<title>Kumo Browser</title>').replace('</html>','<link rel="stylesheet" href="bar.css"><script src="bar.js"></script></html>'))
+fs.writeFileSync(page,fs.readFileSync(page,'utf8').replace(/<title>[^<]*<\/title>/,'<title>Kumo Browser</title>').replace('</html>','<link rel="stylesheet" href="bar.css"><script src="bar.js"></script><script src="weather.js"></script></html>'))
 let js=fs.readFileSync('extension/nova.js','utf8')
 function replace(a,b){if(!js.includes(a))throw Error(a);js=js.replace(a,()=>b)}
 replace('localStorage.kumo=JSON.stringify(pref)','localStorage.kumo=JSON.stringify(pref);chrome.storage.local.set({unified:pref.unified!==false,tint:pref.tint})')
