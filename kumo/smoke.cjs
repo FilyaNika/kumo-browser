@@ -14,10 +14,10 @@ async function run(){
   p.on('pageerror',e=>console.log('Page error',e.message))
   await p.goto('chrome://newtab/')
   console.log('New tab',await p.title(),await p.evaluate(()=>location.protocol))
-  assert.equal(await p.locator('#kumo-tools button').count(),4)
-  assert.equal(await p.locator('#kumo-tools').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)')
+  assert.equal(await p.locator('#kumo-tools').count(),0)
   assert.equal(await p.locator('#search .field').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)')
   try{require('child_process').execFileSync('powershell.exe',['-NoProfile','-File','palette.ps1'],{stdio:'inherit'})}catch{console.log('Palette check unavailable')}
+  await p.locator('#options').click()
   await p.getByRole('button',{name:'Музыка',exact:true}).click()
   await p.waitForFunction(async()=> (await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length>0)
   console.log('Side panel OK opened from Kumo')

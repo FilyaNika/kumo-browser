@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [kumo-18-preview]
+    branches: [kumo-181-window]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
@@ -26,8 +26,6 @@ jobs:
           Copy-Item ../build/icon.ico icon.ico
           go build -trimpath -o kumo-window.exe profile.go
           if ($LASTEXITCODE) {throw 'Window setup failed'}
-          ./kumo-window.exe
-          if ($LASTEXITCODE) {throw 'Preferences failed'}
           go build -trimpath -ldflags "-H=windowsgui" -o "Kumo Browser.exe" launcher.go
           if ($LASTEXITCODE) {throw 'Launcher failed'}
           python icons.py
@@ -38,6 +36,11 @@ jobs:
           node --check extension/nova.js
           node --check extension/search.js
           npm install --prefix . --no-save --ignore-scripts playwright-core@1.56.1
+          node theme.cjs
+          if ($LASTEXITCODE) {throw 'Palette generation failed'}
+          node prepare.cjs
+          ./kumo-window.exe "$PWD"
+          if ($LASTEXITCODE) {throw 'Preferences failed'}
       - name: Test full Chromium, new tab, nine search fixtures and theme toggle
         run: node smoke.cjs "$PWD"
       - name: Build and verify Windows installer
@@ -46,6 +49,7 @@ jobs:
           $prefs = Get-Content "$profileDir\Preferences" -Raw | ConvertFrom-Json -AsHashtable
           Write-Host "Toolbar $($prefs.toolbar.pinned_actions) Theme $($prefs.browser.theme.color_scheme2)"
           if ($prefs.browser.theme.color_scheme2 -ne 2 -or $prefs.toolbar.pinned_actions -notcontains 'kActionShowDownloads' -or $prefs.toolbar.pinned_actions -notcontains 'kActionSidePanelShowBookmarks') {throw 'Toolbar preferences failed'}
+          if ($prefs.NewTabPage.FooterVisible -ne $false -or !$prefs.extensions.theme.id) {throw 'Window palette or footer reset'}
           Write-Host "AMOLED theme ID $($prefs.extensions.theme.id)"
           Move-Item "$env:LOCALAPPDATA\KumoFlowChromium\Profile" "$env:RUNNER_TEMP\preflight-profile"
           choco install nsis -y --no-progress
@@ -68,10 +72,10 @@ jobs:
               $title = $window.MainWindowTitle
               if ($title -and $title -ne $seen) {Write-Host "Observed $title"; $seen=$title}
               if ($title -match 'Google|New Tab|Новая вкладка') {throw 'Unexpected default page'}
-            } until ($title -like 'Kumo Browser - *' -or (Get-Date) -gt $until)
+            } until ($title -like 'Kumo Browser' -or (Get-Date) -gt $until)
             if (!$window) {throw 'No Chromium window'}
             Write-Host "Launch $round title $($window.MainWindowTitle)"
-            if ($window.MainWindowTitle -notlike 'Kumo Browser - *') {
+            if ($window.MainWindowTitle -notlike 'Kumo Browser') {
               $window.CloseMainWindow() | Out-Null
               Start-Sleep 4
               Get-ChildItem "$profileDir" -Filter "*Preferences" | ForEach-Object {
@@ -89,6 +93,6 @@ jobs:
           if ($LASTEXITCODE) {throw "Installed browser test failed"}
       - uses: actions/upload-artifact@v4
         with:
-          name: Kumo-Window-18
+          name: Kumo-Window-181
           path: kumo/Kumo-Chromium-Setup-x64.exe
           compression-level: 0

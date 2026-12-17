@@ -4,7 +4,7 @@ fs.cpSync('../chrome','extension',{recursive:true})
 const manifest=JSON.parse(fs.readFileSync('extension/manifest.json'))
 fs.writeFileSync('extension/rules.json',JSON.stringify(require('./rules.cjs')))
 const matches=require('./hosts.json').map(h=>'https://'+h+'/*')
-Object.assign(manifest,{version:'1.8.0',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
+Object.assign(manifest,{version:'1.8.1',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
  content_scripts:[{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
 for(const file of ['search.css','search.js','bar.js','bar.css','panel.js','tools.js','qrcode.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
 const page='extension/newtab.html'
@@ -14,7 +14,7 @@ function replace(a,b){if(!js.includes(a))throw Error(a);js=js.replace(a,()=>b)}
 replace('localStorage.kumo=JSON.stringify(pref)','localStorage.kumo=JSON.stringify(pref);chrome.storage.local.set({unified:pref.unified!==false,tint:pref.tint})')
 replace(" openPanel('Настройки браузера')",` openPanel('Настройки браузера')
  option('Единая тема поиска · '+(pref.unified===false?'Выкл':'Вкл'),()=>{pref.unified=pref.unified===false;save();browserSettings()},'cloud')
- for(const [name,url] of [['Настройки Chromium','chrome://settings/'],['Расширения','chrome://extensions/'],['Магазин расширений','https://chromewebstore.google.com/'],['Загрузки','chrome://downloads/']]){
+ for(const [name,url] of [['Системные настройки','chrome://settings/'],['Расширения','chrome://extensions/'],['Магазин расширений','https://chromewebstore.google.com/'],['Загрузки','chrome://downloads/']]){
   option(name,()=>chrome.tabs.create({url}),'right')
  }`)
 replace("option('История',()=>{dismiss();show('history')}", "option('История',()=>chrome.tabs.create({url:'chrome://history/'})")
@@ -34,7 +34,7 @@ walk('extension');walk('amoled')
 fs.writeFileSync('remove.nsh',lines.join('\n'))
 replace('function resolve(s){','function resolve(s){const hit=shortcut(s);if(hit)return hit;')
 replace(" openPanel('Настройки браузера')",` openPanel('Настройки браузера')
- extraSettings()`)
+ panelActions();extraSettings()`)
 js+='\n'+fs.readFileSync('features.js','utf8')
 // Take prefixes of a deterministic permutation so reduced counts cover the full surface.
 replace('sphere(90,172,mesh)',`function scatter(points){

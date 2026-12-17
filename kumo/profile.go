@@ -25,8 +25,12 @@ func apply()error{
  if base==""{return fmt.Errorf("missing LocalAppData")}
  dir:=filepath.Join(base,"KumoFlowChromium","Profile","Default")
  if e:=os.MkdirAll(dir,0700);e!=nil{return e}
- marker:=filepath.Join(dir,"Kumo-window-1.5")
- if _,e:=os.Stat(marker);e==nil{return nil}
+ marker:=filepath.Join(dir,"Kumo-window-1.8.1")
+ if len(os.Args)!=2{return fmt.Errorf("expected installation path")}
+ colors:=filepath.Join(os.Args[1],"amoled")
+ id,err:=os.ReadFile(filepath.Join(colors,"theme.id"))
+ if err!=nil||len(id)!=32{return fmt.Errorf("invalid theme id")}
+ if _,err=os.Stat(filepath.Join(colors,"Cached Theme.pak"));err!=nil{return err}
  path:=filepath.Join(dir,"Preferences")
  p:=obj{}
  raw,e:=os.ReadFile(path)
@@ -35,9 +39,13 @@ func apply()error{
   dec:=json.NewDecoder(bytes.NewReader(raw));dec.UseNumber()
   if e=dec.Decode(&p);e!=nil{return e}
  }else if !os.IsNotExist(e){return e}
+ child(p,"NewTabPage")["FooterVisible"]=false
+ native:=child(child(p,"extensions"),"theme")
+ native["id"]=string(id)
+ native["pack"]=colors
  theme:=child(child(p,"browser"),"theme")
  theme["color_scheme2"]=2
- theme["is_grayscale2"]=true
+ theme["is_grayscale2"]=false
  theme["follows_system_colors"]=false
  toolbar:=child(p,"toolbar")
  list,_:=toolbar["pinned_actions"].([]any)
@@ -48,6 +56,6 @@ func apply()error{
  toolbar["pinned_actions"]=list
  data,e:=json.Marshal(p);if e!=nil{return e}
  if e=write(path,data);e!=nil{return e}
- return write(marker,[]byte("1.5"))
+ return write(marker,[]byte("1.8.1"))
 }
 func main(){if e:=apply();e!=nil{fmt.Println(e);os.Exit(1)}}

@@ -1,6 +1,6 @@
 Unicode true
 !include "MUI2.nsh"
-Name "Kumo Browser 1.8"
+Name "Kumo Browser 1.8.1"
 OutFile "Kumo-Chromium-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Kumo Flow Chromium"
 InstallDirRegKey HKCU "Software\KumoFlowChromium" "InstallDir"
@@ -8,7 +8,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID zlib
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
-!define MUI_WELCOMEPAGE_TEXT "Kumo Browser 1.8 для Windows x64 включает Chromium 159, новую вкладку Kumo и единую тёмную тему для поиска.$\r$\n$\r$\nЗакройте Kumo перед обновлением. В профиле Kumo появятся тёмная панель и кнопки загрузок и закладок. Автоматического обновления нет.$\r$\n$\r$\nДля запуска используйте ярлык Kumo Browser."
+!define MUI_WELCOMEPAGE_TEXT "Kumo Browser 1.8.1 для Windows x64 включает Chromium 159, новую вкладку Kumo и единую тёмную тему для поиска.$\r$\n$\r$\nЗакройте Kumo перед обновлением. В профиле Kumo появятся тёмная панель и кнопки загрузок и закладок. Автоматического обновления нет.$\r$\n$\r$\nДля запуска используйте ярлык Kumo Browser."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -30,7 +30,7 @@ Section
   FileClose $0
   Goto copyFiles
   locked:
-  MessageBox MB_OK|MB_ICONEXCLAMATION "Закройте все окна Kumo Flow Chromium и запустите установщик снова." /SD IDOK
+  MessageBox MB_OK|MB_ICONEXCLAMATION "Закройте все окна Kumo Browser и запустите установщик снова." /SD IDOK
   Abort
   copyFiles:
   SetOutPath "$INSTDIR"
@@ -42,10 +42,13 @@ Section
   File "Kumo Browser.exe"
   File "Kumo-Start.html"
   Delete "$INSTDIR\amoled\manifest.json"
-  RMDir "$INSTDIR\amoled"
+  SetOutPath "$INSTDIR\amoled"
+  File "amoled\Cached Theme.pak"
+  File "amoled\theme.id"
+  SetOutPath "$INSTDIR"
   InitPluginsDir
   File /oname=$PLUGINSDIR\kumo-window.exe "kumo-window.exe"
-  nsExec::ExecToLog '"$PLUGINSDIR\kumo-window.exe"'
+  nsExec::ExecToLog '"$PLUGINSDIR\kumo-window.exe" "$INSTDIR"'
   Pop $0
   StrCmp $0 0 +2
   MessageBox MB_OK "Оформление окна не применилось. Настройки профиля остались без изменения." /SD IDOK
@@ -58,7 +61,7 @@ Section
   !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KumoFlowChromium"
   WriteRegStr HKCU "${REGKEY}" "Publisher" "FilyaNika"
   WriteRegStr HKCU "${REGKEY}" "DisplayName" "Kumo Browser"
-  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "1.8.0"
+  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "1.8.1"
   WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Uninstall-Kumo.exe"'
 SectionEnd

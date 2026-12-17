@@ -42,3 +42,20 @@ for file,key in [('Kumo Browser.exe',1),('Chrome-bin/chrome.exe',c.c_wchar_p('ID
         raise
     check(end(h,False))
     print("Kumo icon applied:",file)
+
+# Window caption only. Keep Chromium product information and legal notices intact.
+for locale in Path('Chrome-bin/159.0.8154.59/Locales').glob('*.pak'):
+    b=bytearray(locale.read_bytes())
+    if b[:5]!=bytes([5,0,0,0,1]): continue
+    for j in range(struct.unpack_from('<H',b,8)[0]):
+        pos=12+6*j
+        rid,start,_,stop=struct.unpack_from('<HIHI',b,pos)
+        if rid!=475: continue
+        if b'$1' not in b[start:stop] or b'Chromium' not in b[start:stop]: break
+        delta=stop-start-2
+        for k in range(j+1,struct.unpack_from('<H',b,8)[0]+1):
+            o=14+6*k
+            struct.pack_into('<I',b,o,struct.unpack_from('<I',b,o)[0]-delta)
+        b[start:stop]=b'$1'
+        locale.write_bytes(b)
+        break
