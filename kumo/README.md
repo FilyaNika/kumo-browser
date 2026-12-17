@@ -8,7 +8,9 @@
 
 Kumo Browser.exe запускает встроенный Chromium с прежним профилем Kumo и расширением новой вкладки. При запуске больше не устанавливается отдельная тема.
 
-Кнопка с нотой на новой вкладке открывает боковую панель с локальным плеером. Выберите несколько треков, чтобы переключаться между ними. При закрытии панели воспроизведение останавливается.
+На новой вкладке нажмите значок настроек внизу слева и выберите **Музыка**. Выберите SoundCloud, Spotify, YouTube или YouTube Music. Введите название трека, имя исполнителя или ссылку на выбранный сервис. Запустите музыку на сайте и оставьте его вкладку открытой. Панель можно закрыть.
+
+Если открыто несколько вкладок сервиса, выберите нужную в списке. Доступность паузы, перехода к соседним трекам и перемотки зависит от сайта. Если кнопки недоступны, перейдите к вкладке сервиса. Может потребоваться вход. Для защищённых треков Spotify нужен Widevine, который не входит в установщик. [Справка Spotify](https://support.spotify.com/us/article/web-player-help/)
 
 ### Поиск
 
@@ -24,14 +26,6 @@ Kumo Browser.exe запускает встроенный Chromium с прежн�
 
 ### Сборка из исходников
 
-В каталоге kumo распакуйте chrome.7z из указанного выпуска после проверки SHA-256 по файлу .github/workflows/chromium-preview.yml. Получится папка Chrome-bin. Скопируйте build/icon.ico в kumo. С установленными Node.js, Go, Python 3 и NSIS 3 выполните в этом каталоге
+В Windows с Node.js, Go, Python 3, 7-Zip и NSIS 3 выполните из корня проекта `./kumo/build.ps1` в PowerShell. Нужна чистая папка исходников без Chrome-bin. Скрипт проверяет контрольную сумму Chromium и собирает палитру окна через временный профиль.
 
-```powershell
-python icons.py
-go build -trimpath -o kumo-window.exe profile.go
-go build -trimpath -ldflags "-H=windowsgui" -o "Kumo Browser.exe" launcher.go
-node prepare.cjs
-makensis -INPUTCHARSET UTF8 setup.nsi
-```
-
-Процесс сборки и проверок для Windows описан в .github/workflows/chromium-preview.yml. Подробности о Chromium и лицензиях приведены в NOTICE.txt, LICENSE.chromium и на chrome://credits/.
+Сведения о лицензиях приведены в NOTICE.txt, LICENSE.chromium и на chrome://credits/.
