@@ -155,7 +155,7 @@ chrome.declarativeNetRequest.getEnabledRulesets().then(async ids=>{
 function cloudPanel(){
  openPanel('Облако')
  option('Форма и текст',shapes,'cloud')
- option('Пульс под музыку · '+(pref.pulse?'Вкл':'Выкл'),()=>{pref.pulse=!pref.pulse;save();cloudPanel()},'play')
+ option('Пульс при воспроизведении · '+(pref.pulse?'Вкл':'Выкл'),()=>{pref.pulse=!pref.pulse;save();cloudPanel()},'play')
  for(const [k,label,min,max,step] of [['dots','Лимит точек',500,9860,10],['speed','Скорость',.1,3,.1]]){
   const input=field(label,'','range')
   input.min=min;input.max=max;input.step=step;input.value=pref[k]??(k==='speed'?1:9860)

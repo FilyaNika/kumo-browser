@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), audio=$('audio')
+const $=s=>document.querySelector(s)
 function show(k){
  for(const id of ['music','sites'])$('#'+id).setAttribute('aria-pressed',String(k===id))
  $('#quick').hidden=k==='music';$('#player').hidden=k!=='music'
@@ -16,48 +16,106 @@ function draw(){
  }
 }
 draw();window.addEventListener('storage',draw)
-let files=[],i=0
-function play(j){
- if(!files.length)return
- i=(j+files.length)%files.length
- if(audio.src)URL.revokeObjectURL(audio.src)
- audio.src=URL.createObjectURL(files[i]);$('#track').textContent=files[i].name
- Array.from($('#list').children).forEach((el,k)=>el.classList.toggle('active',i===k))
- audio.play().catch(()=>$('#track').textContent='Не удалось открыть '+files[i].name)
-}
-$('input').onchange=e=>{
- connect()
- files=Array.from(e.target.files);$('#list').replaceChildren()
- files.forEach((f,j)=>{const b=document.createElement('button');b.textContent=f.name;b.onclick=()=>play(j);$('#list').append(b)})
- play(0)
-}
-audio.onplay=()=>$('#disc').style.animationPlayState='running'
-audio.onpause=()=>$('#disc').style.animationPlayState='paused'
-$('#prev').onclick=()=>play(i-1);$('#next').onclick=()=>play(i+1)
-audio.onended=()=>{if(files.length>1)play(i+1)}
-// One analyser per panel. Only a normalized bass level is sent to visible new tabs.
+;(()=>{
+const catalog=[
+ ['SoundCloud','soundcloud.com','/search/sounds?q='],
+ ['Spotify','open.spotify.com','/search/'],
+ ['YouTube','www.youtube.com','/results?search_query='],
+ ['YT Music','music.youtube.com','/search?q=']
+]
+const index=url=>{try{const u=new URL(url);return catalog.findIndex(s=>u.origin==='https://'+s[1])}catch{return -1}}
+let selected=Math.max(0,catalog.findIndex(s=>s[1]===localStorage.musicHost)),id,auto=true,epoch=0,playing=false,drag=false
 const beats=new BroadcastChannel('kumo-beat')
-let ctx,analyser,bin,beatFrame,avg=0,lastBeat=0
-function monitor(now){
- if(!analyser||audio.paused)return
- if(now-lastBeat>33){
-  lastBeat=now;analyser.getByteFrequencyData(bin)
-  let sum=0
-  for(let i=1;i<=5;i++)sum+=bin[i]
-  sum/=1275;avg=.9*avg+.1*sum
-  beats.postMessage(Math.min(1,Math.max(0,3*(sum-avg)+sum*.4)))
+const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
+function icon(key,d){$('#'+key).innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
+icon('prev','M4 4h3v16H4zm16 0L8 12l12 8z')
+icon('next','M17 4h3v16h-3zM4 4l12 8-12 8z')
+function choose(i,tab){
+ selected=i;localStorage.musicHost=catalog[i][1];id=tab;auto=false;epoch++;refresh()
+}
+catalog.forEach(([name],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('#services').append(b)
+})
+async function open(url,i){
+ const tab=await chrome.tabs.create({url});choose(i,tab.id)
+}
+$('#findTrack').onsubmit=e=>{
+ e.preventDefault()
+ const q=$('#query').value.trim()
+ if(!q)return $('#go').click()
+ const [,host,path]=catalog[selected]
+ if(/^https?:\/\//i.test(q)){
+  if(!URL.canParse(q)){$('#query').setCustomValidity('Проверьте ссылку');return $('#query').reportValidity()}
+  const u=new URL(q)
+  if(u.hostname==='youtube.com')u.hostname='www.youtube.com'
+  if(u.hostname==='youtu.be'){const v=u.pathname.slice(1);u.hostname='www.youtube.com';u.pathname='/watch';u.searchParams.set('v',v)}
+  if(index(u)<0||u.username||u.password)return $('#query').setCustomValidity('Вставьте HTTPS-ссылку на один из четырёх сервисов.')||$('#query').reportValidity()
+  return open(u.href,index(u))
  }
- beatFrame=requestAnimationFrame(monitor)
+ return open('https://'+host+path+encodeURIComponent(q),selected)
 }
-function connect(){
- if(ctx){ctx.resume().catch(()=>{});return}
- if(!window.AudioContext)return
- ctx=new AudioContext()
- analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.48
- bin=new Uint8Array(analyser.frequencyBinCount)
- ctx.createMediaElementSource(audio).connect(analyser).connect(ctx.destination)
- ctx.resume().catch(()=>{})
+$('#query').oninput=()=>$('#query').setCustomValidity('')
+$('#go').onclick=async()=>{
+ if(!id)return open('https://'+catalog[selected][1]+'/',selected)
+ try{const tab=await chrome.tabs.get(id);if(index(tab.url)===selected)await chrome.tabs.update(id,{active:true})}catch{refresh()}
 }
-document.addEventListener('pointerdown',()=>{if(ctx?.state==='suspended')ctx.resume()})
-audio.addEventListener('play',()=>{cancelAnimationFrame(beatFrame);monitor(performance.now())})
-audio.addEventListener('pause',()=>{cancelAnimationFrame(beatFrame);beats.postMessage(0)})
+$('#source').onchange=e=>choose(selected,Number(e.target.value))
+async function send(op,value){
+ if(!id)return {}
+ try{return await chrome.tabs.sendMessage(id,{type:'kumo-media',op,value},{frameId:0})||{}}catch{return {}}
+}
+for(const op of ['prev','toggle','next'])$('#'+op).onclick=async()=>{
+ const state=await send(op)
+ if(state.error)return $('#go').click()
+ refresh()
+}
+$('#seek').oninput=()=>{drag=true}
+$('#seek').onchange=async e=>{await send('seek',Number(e.target.value)/1000);drag=false;refresh()}
+$('#seek').onblur=()=>drag=false
+async function refresh(){
+ if($('#player').hidden||document.hidden){playing=false;return}
+ const seq=++epoch
+ const all=(await chrome.tabs.query({currentWindow:true})).filter(t=>index(t.url)>=0)
+ if(seq!==epoch)return
+ if(auto&&all.length){
+  const first=all.find(t=>t.audible)||all.find(t=>t.active)||all.find(t=>index(t.url)===selected)||all[0]
+  selected=index(first.url);id=first.id;auto=false
+ }
+ const tabs=all.filter(t=>index(t.url)===selected)
+ const tab=tabs.find(t=>t.id===id)||tabs.find(t=>t.audible)||tabs[0]
+ id=tab?.id
+ const state=await send('state')
+ if(seq!==epoch)return
+ const name=catalog[selected][0]
+ Array.from($('#services').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
+ const list=$('#source');list.hidden=tabs.length<2
+ const signature=JSON.stringify(tabs.map(t=>[t.id,t.title]))
+ if(list.dataset.key!==signature){
+  list.replaceChildren(...tabs.map(t=>new Option(t.title,t.id)));list.dataset.key=signature
+ }
+ if(id)list.value=String(id)
+ playing=!!state.playing
+ $('#disc').style.animationPlayState=playing?'running':'paused'
+ $('#track').textContent=state.title||tab?.title||name
+ $('#artist').textContent=state.artist||(tab?name:'Поиск по музыке')
+ $('#go').textContent=tab?'К вкладке · '+name:'Открыть '+name
+ $('#controls').hidden=!state.ready
+ $('#prev').disabled=!state.prev;$('#next').disabled=!state.next
+ const label=playing?'Пауза':'Воспроизвести'
+ if($('#toggle').getAttribute('title')!==label){
+  $('#toggle').setAttribute('aria-label',label);$('#toggle').title=label
+  icon('toggle',playing?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3l15 9-15 9z')
+ }
+ $('#timeline').hidden=!state.duration
+ if(state.duration&&!drag){
+  $('#seek').value=1000*state.elapsed/state.duration
+  $('#elapsed').textContent=time(state.elapsed);$('#duration').textContent=time(state.duration)
+ }
+ $('#help').textContent=(state.ready?'Музыка продолжит играть, если закрыть панель.':'Запустите трек на сайте. Оставьте вкладку открытой.')+(selected===1?' Для Spotify могут понадобиться вход и Widevine.':'')
+}
+new MutationObserver(refresh).observe($('#player'),{attributes:true,attributeFilter:['hidden']})
+document.addEventListener('visibilitychange',refresh)
+setInterval(refresh,950);refresh()
+// Synthetic pulse follows playback state. Kumo never captures streaming audio.
+setInterval(()=>{if(playing&&!document.hidden&&!$('#player').hidden)beats.postMessage(.48*(1+Math.cos(performance.now()*Math.PI/300)))},80)
+})()

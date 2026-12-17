@@ -1,10 +1,30 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><title>Kumo · Панель</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px 16px;color:#fafafa;background:#000;font:14px system-ui;color-scheme:dark}header,nav,.row{display:flex;align-items:center;gap:8px}header{font-weight:600;font-size:19px;letter-spacing:-.6px;margin-bottom:22px}nav{background:#000;border:1px solid #333;padding:4px;border-radius:16px}nav button{flex:1;background:none}button,label{border:none;border-radius:12px;padding:12px;color:#ddd;background:#000;border:1px solid #333;cursor:pointer;font:inherit;transition:.18s}button:hover,label:hover{background:#303033}button[aria-pressed=true],label{background:#f2f2f3;color:#070708}label:hover{background:#d6d6db}label{display:block;text-align:center;margin:15px 0}main{max-width:440px;margin:auto}section{margin-top:22px}h2{font-size:17px;margin:12px 0;overflow-wrap:anywhere}p{color:#aaaab1;line-height:1.55}.row button{flex:1}audio{display:block;width:100%;margin:16px 0}#list button,#links button{display:block;text-align:left;width:100%;margin:6px 0;overflow-wrap:anywhere}#list button.active{background:#28282f;color:#dfdbff}#disc{width:min(66vw,196px);aspect-ratio:1;border-radius:50%;margin:26px auto;background:radial-gradient(circle,#080809 3%,#d4d4de 4% 19%,#242429 20%,transparent 21%),repeating-radial-gradient(circle,#171718 0 1px, transparent 2px 3px),conic-gradient(#141414,#454548,#181818,#55555a,#141414);border:1px solid #313134;animation:rotate 6s linear infinite paused}
+*{box-sizing:border-box}body{margin:0;padding:20px 16px;color:#fafafa;background:#000;font:14px system-ui;color-scheme:dark}header,nav,.row{display:flex;align-items:center;gap:8px}header{font-weight:600;font-size:19px;letter-spacing:-.6px;margin-bottom:22px}nav{background:#000;border:1px solid #333;padding:4px;border-radius:16px}nav button{flex:1;background:none}button,label{border:none;border-radius:12px;padding:12px;color:#ddd;background:#000;border:1px solid #333;cursor:pointer;font:inherit;transition:.18s}button:hover,label:hover{background:#303033}button[aria-pressed=true],label{background:#f2f2f3;color:#070708}label:hover{background:#d6d6db}label{display:block;text-align:center;margin:15px 0}main{max-width:440px;margin:auto}section{margin-top:22px}h2{font-size:17px;margin:12px 0;overflow-wrap:anywhere}p{color:#aaaab1;line-height:1.55}.row button{flex:1}#links button{display:block;text-align:left;width:100%;margin:6px 0;overflow-wrap:anywhere}#disc{width:min(66vw,196px);aspect-ratio:1;border-radius:50%;margin:26px auto;background:radial-gradient(circle,#080809 3%,#d4d4de 4% 19%,#242429 20%,transparent 21%),repeating-radial-gradient(circle,#171718 0 1px, transparent 2px 3px),conic-gradient(#141414,#454548,#181818,#55555a,#141414);border:1px solid #313134;animation:rotate 6s linear infinite paused}
 @keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#disc{animation:none}}
-.tool,select,textarea{width:100%;margin:4px 0;padding:11px 12px;border-radius:12px;border:1px solid #333;color:white;background:black;text-align:left;font:inherit}textarea{resize:vertical;min-height:98px}select{color-scheme:dark}input{accent-color:white}button:focus-visible{outline:1px solid white}</style>
+.tool,select,textarea{width:100%;margin:4px 0;padding:11px 12px;border-radius:12px;border:1px solid #333;color:white;background:black;text-align:left;font:inherit}textarea{resize:vertical;min-height:98px}select{color-scheme:dark}input{accent-color:white}button:focus-visible{outline:1px solid white}
+#services{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0}
+#services button{font-size:13px;font-weight:600;padding:11px 1px}
+#findTrack{display:flex;gap:6px}#query{min-width:0;flex:1;background:#0d0d0d;color:white;border:1px solid #333;border-radius:14px;padding:12px;font:inherit}
+#findTrack button,#toggle{background:#fff;color:#000;font-weight:600}
+#player{text-align:center}#player [hidden]{display:none}
+#disc{margin:19px auto;width:min(42vw,166px)}
+#track{font-size:18px;line-height:1.25;margin:14px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#artist{font-size:13px;margin:0 0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#source{margin-top:16px;font-size:13px}#seek{width:100%;margin:0}
+#times{display:flex;justify-content:space-between;font:11px monospace;color:#aaa;margin:4px 0 10px}
+#controls{justify-content:center}#controls button{border-radius:50%;width:46px;height:46px;flex:none;display:grid;place-items:center}
+#controls svg{height:19px;width:19px;fill:currentColor}button:disabled{opacity:.36;cursor:default}
+#go{margin-top:14px;width:100%}#help{font-size:12px;margin:10px 0}
+</style>
 <main><header><img src="icon.png" width="32" alt="">Kumo Browser</header>
 <nav><button id="sites">Мои сайты</button><button id="music">Музыка</button></nav>
 <section id="quick"><h2>Быстрый доступ</h2><div id="links"></div><p>Добавляйте сайты на новой вкладке Kumo.</p><div class="row"><button id="bookmarks">Закладки</button><button id="downloads">Загрузки</button></div></section>
-<section id="player" hidden><div id="disc"></div><h2 id="track">Ваша музыка</h2><audio controls></audio><div class="row"><button id="prev">Назад</button><button id="next">Дальше</button></div><label>Выбрать треки<input type="file" accept="audio/*" multiple hidden></label><p>Файлы играют локально, пока панель открыта.</p><div id="list"></div></section></main>
+<section id="player" hidden>
+<form id="findTrack"><input type="search" id="query" autocomplete="off" placeholder="Трек, артист или ссылка" aria-label="Трек, артист или ссылка" maxlength="700"><button type="submit">Найти</button></form>
+<div id="services"></div><select id="source" aria-label="Вкладка с музыкой" hidden></select>
+<div id="disc"></div><h2 id="track">Ваша музыка</h2><p id="artist"></p>
+<div id="timeline" hidden><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Позиция"><div id="times"><span id="elapsed"></span><span id="duration"></span></div></div>
+<div class="row" id="controls" hidden><button id="prev" aria-label="Назад"></button><button id="toggle" aria-label="Воспроизвести"></button><button id="next" aria-label="Дальше"></button></div>
+<button id="go"></button><p id="help" role="status"></p></section>
 <script src="panel.js"></script><script src="qrcode.js"></script><script src="tools.js"></script></html>

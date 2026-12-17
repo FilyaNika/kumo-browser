@@ -25,16 +25,24 @@ async function run(){
   const url=await p.evaluate(()=>chrome.runtime.getURL('panel.html'))
   await panel.goto(url)
   await panel.locator('#music').click()
-  assert(await panel.locator('audio').isVisible())
-  const track=Buffer.alloc(8044,128)
-  track.write('RIFF',0);track.writeUInt32LE(8036,4);track.write('WAVEfmt ',8)
-  track.writeUInt32LE(16,16);track.writeUInt16LE(1,20);track.writeUInt16LE(1,22)
-  track.writeUInt32LE(8000,24);track.writeUInt32LE(8000,28);track.writeUInt16LE(1,32);track.writeUInt16LE(8,34)
-  track.write('data',36);track.writeUInt32LE(8000,40)
-  await panel.locator('input[type=file]').setInputFiles([{name:'test.wav',mimeType:'audio/wav',buffer:track},{name:'next.wav',mimeType:'audio/wav',buffer:track}])
-  await panel.locator('#next').click()
-  await panel.waitForFunction(()=>document.querySelector('audio').currentTime>0 && document.querySelector('#track').textContent==='next.wav')
-  console.log('Music OK local playback and next track')
+  assert.equal(await panel.locator('input[type=file],audio').count(),0)
+  for(const [i,[host,selector]] of [
+   ['soundcloud.com','class="playControl"'],
+   ['open.spotify.com','data-testid="control-button-playpause"'],
+   ['www.youtube.com','class="ytp-play-button"'],
+   ['music.youtube.com','id="play-pause-button"']
+  ].entries()){
+   const musicTab=await c.newPage()
+   await musicTab.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<title>Track '+i+'</title><ytmusic-player-bar><button '+selector+' onclick="document.title=12345">Play</button></ytmusic-player-bar>'}))
+   await musicTab.goto('https://'+host+'/')
+   await panel.bringToFront()
+   await panel.locator('#services button').nth(i).click()
+   await panel.waitForFunction(t=>document.querySelector('#track').textContent===t,'Track '+i,{timeout:7500})
+   await panel.locator('#toggle').click({timeout:7500})
+   await musicTab.waitForFunction(()=>document.title==='12345',null,{timeout:6000})
+   await musicTab.close()
+   console.log('Stream control fixture OK',host)
+  }
   await panel.locator('#sites').click()
   assert(await panel.locator('#downloads').isVisible())
   await panel.evaluate(()=>{
