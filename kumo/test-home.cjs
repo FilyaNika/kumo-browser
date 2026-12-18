@@ -9,11 +9,24 @@ async function run(){
   const p=c.pages()[0]||await c.newPage()
   p.on('pageerror',err=>console.log('Home error',err.message))
   p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
+  // Inspect the first parsed document, not only the settled title.
+  await p.addInitScript(()=>{
+   window.firstRoot=null
+   if(document.documentElement){window.firstRoot=document.documentElement.hasAttribute("data-kumo-home");return}
+   const observer=new MutationObserver(()=>{
+    if(!document.documentElement)return
+    window.firstRoot=document.documentElement.hasAttribute('data-kumo-home')
+    observer.disconnect()
+   })
+   observer.observe(document,{childList:true})
+  })
   for(const url of ['chrome://newtab/','chrome://new-tab-page-third-party/']){
    await p.goto(url)
    console.log('Built-in page',p.url(),await p.title())
    await p.waitForSelector('html[data-kumo-home][data-ready=true]',{timeout:8000})
    assert.equal(await p.title(),'Kumo')
+   assert.equal(await p.evaluate(()=>window.firstRoot),true)
+   assert.equal(await p.locator('ntp-app, cr-most-visited, #backgroundImage').count(),0)
    assert(await p.evaluate(()=>document.querySelector('#clock').getContext('2d').getImageData(0,0,900,378).data.some(x=>x)))
    if(url==='chrome://newtab/'&&process.env.GITHUB_ACTIONS==='true'){
     await p.screenshot({path:path.join(process.env.RUNNER_TEMP,'Home-built-in.png')})

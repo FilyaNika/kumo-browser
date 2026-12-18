@@ -85,13 +85,19 @@ jobs:
             }
             Start-Process "$desktop\Kumo Browser.lnk"
             $seen = ''
+            $blankSince = $null
             $until = (Get-Date).AddSeconds(18)
             do {
               Start-Sleep -Milliseconds 100
               $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
               $title = $window.MainWindowTitle
               if ($title -and $title -ne $seen) {Write-Host "Observed $title"; $seen=$title}
-              if ($title -match 'Google|New Tab|Новая вкладка|Запуск') {throw 'Unexpected default page'}
+              if ($title -match 'Google|Запуск') {throw 'Unexpected default page'}
+              # Before the first document commits the tab has a provisional system title.
+              if ($title -match '^(New Tab|Новая вкладка)$') {
+                if (!$blankSince) { $blankSince = Get-Date }
+                if (((Get-Date) - $blankSince).TotalMilliseconds -gt 1500) {throw 'New tab did not commit'}
+              }
             } until ($title -like 'Kumo Browser' -or (Get-Date) -gt $until)
             if (!$window) {throw 'No Chromium window'}
             Write-Host "Launch $round title $($window.MainWindowTitle)"
