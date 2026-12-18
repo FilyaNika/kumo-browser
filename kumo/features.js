@@ -208,6 +208,8 @@ function particleScene(t){
  c.globalAlpha=1
 }
 async function palette(){
+ if(document.querySelector('#scratch')?.open)return
+ palette.source=null;find.oninput=results
  commands()
  const [open,marks]=await Promise.all([chrome.tabs.query({}),chrome.bookmarks.getTree()])
  const list=open.map(tab=>['Вкладка · '+(tab.title||tab.url||'Kumo'),async()=>{
@@ -221,8 +223,19 @@ async function palette(){
  }
  walk(marks)
  if(await chrome.permissions.contains({permissions:['history']})){
-  const history=await chrome.history.search({text:find.value.trim(),startTime:0,maxResults:160})
-  for(const item of history)if(/^https?:\/\//i.test(item.url))list.push(['История · '+(item.title||'')+' '+item.url,()=>go(item.url),'reload'])
+  let pending
+  const query=async()=>{
+   const value=find.value.trim()
+   const hits=await chrome.history.search({text:value,startTime:0,maxResults:100}).catch(()=>[])
+   if(!modal.open||find.hidden||value!==find.value.trim()||palette.source!==list)return
+   const rows=hits.filter(item=>/^https?:\/\//i.test(item.url)).map(item=>
+    ['История · '+(item.title||'')+' '+item.url,()=>go(item.url),'reload'])
+   palette.list=[...list,...rows]
+   if(!pos)results()
+  }
+  palette.source=list
+  find.oninput=()=>{results();clearTimeout(pending);pending=setTimeout(query,180)}
+  query()
  }else list.unshift(['Подключить историю Chromium',async()=>{
   if(await chrome.permissions.request({permissions:['history']}))palette()
   else notice('Доступ к истории не предоставлен')

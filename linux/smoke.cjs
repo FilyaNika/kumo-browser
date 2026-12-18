@@ -32,6 +32,7 @@ async function run(){
   const url=await p.evaluate(()=>chrome.runtime.getURL('panel.html'))
   await panel.goto(url)
   await panel.locator('#music').click()
+  await require('../kumo/test-ambient.cjs').sound(panel)
   assert.equal(await panel.locator('input[type=file],audio').count(),0)
   for(const [i,[host,selector]] of [
    ['soundcloud.com','class="playControl"'],
