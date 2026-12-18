@@ -71,7 +71,7 @@ jobs:
               $window = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
               $title = $window.MainWindowTitle
               if ($title -and $title -ne $seen) {Write-Host "Observed $title"; $seen=$title}
-              if ($title -match 'Google|New Tab|Новая вкладка|Запуск') {throw 'Unexpected default page'}
+              if ($title -match 'Google|Запуск') {throw 'Unexpected default page'}
             } until ($title -like 'Kumo Browser' -or (Get-Date) -gt $until)
             if (!$window) {throw 'No Chromium window'}
             Write-Host "Launch $round title $($window.MainWindowTitle)"
@@ -86,6 +86,8 @@ jobs:
               throw 'Kumo start page missing'
             }
             Start-Sleep -Milliseconds 950
+            $window.Refresh()
+            if ($window.MainWindowTitle -ne 'Kumo Browser') {throw 'Home changed after startup'}
             & .\palette.ps1
             Copy-Item "$env:RUNNER_TEMP\Kumo-Window.png" "$env:RUNNER_TEMP\Home-$round.png"
             $window.CloseMainWindow() | Out-Null

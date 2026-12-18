@@ -4,20 +4,23 @@ chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true})
 const target=chrome.runtime.getURL('newtab.html')
 const isStart=url=>/^file:\/\/\/.*\/(?:Kumo-Start|extension\/newtab)\.html#kumo-start$/i.test(url||'')
 const loading=new Set()
+// Chromium can create the first tab before registering chrome_url_overrides.
+const needsHome=tab=>isStart(tab.pendingUrl||tab.url)||
+ (tab.active&&!tab.pendingUrl&&tab.url==='chrome://newtab/'&&tab.title!=='Kumo Browser')
 async function loadStart(id){
  if(loading.has(id))return
  loading.add(id)
  try{
   const tab=await chrome.tabs.get(id)
-  if(isStart(tab.pendingUrl||tab.url))await chrome.tabs.update(id,{url:'chrome://newtab/'})
+  if(needsHome(tab))await chrome.tabs.update(id,{url:'chrome://newtab/'})
  }catch{/* Tab closed during startup. */}
  finally{loading.delete(id)}
 }
-async function recover(){
- for(const tab of await chrome.tabs.query({}))if(isStart(tab.pendingUrl||tab.url))loadStart(tab.id)
+async function recover(startup=false){
+ for(const tab of await chrome.tabs.query({}))if(startup?needsHome(tab):isStart(tab.pendingUrl||tab.url))loadStart(tab.id)
 }
-chrome.runtime.onInstalled.addListener(recover)
-chrome.runtime.onStartup.addListener(recover)
+chrome.runtime.onInstalled.addListener(()=>recover(true))
+chrome.runtime.onStartup.addListener(()=>recover(true))
 chrome.tabs.onUpdated.addListener((id,change,tab)=>{
  if(isStart(change.url||tab?.url))loadStart(id)
 })

@@ -11,15 +11,20 @@ const tabs=[
  {id:8,url:"https://example.org/extension/newtab.html#kumo-start"},
 ]
 tabs.push({id:9,url:tabs[6].url,pendingUrl:"https://example.org/"})
+tabs.push({id:10,url:"chrome://newtab/",active:true,title:"New Tab"},
+ {id:11,url:"chrome://newtab/",active:true,title:"Kumo Browser"},
+ {id:12,url:"chrome://newtab/",active:true,pendingUrl:"https://example.org/"})
 const updated=[]
 const listener={addListener(){}}
+let startup
 global.chrome={
  sidePanel:{setPanelBehavior(){}},
- runtime:{getURL:file=>"chrome-extension://test/"+file,onInstalled:listener,onStartup:listener},
+ runtime:{getURL:file=>"chrome-extension://test/"+file,onInstalled:listener,onStartup:{addListener:fn=>startup=fn}},
  tabs:{query:async()=>tabs,get:async id=>tabs[id],update:async(id,{url})=>updated.push([id,url]),onUpdated:listener}
 }
 require("./worker.js")
+startup()
 setImmediate(()=>{
- assert.deepEqual(updated,[[0,"chrome://newtab/"],[6,"chrome://newtab/"]])
- console.log("Only local startup pages were replaced.")
+ assert.deepEqual(updated,[[0,"chrome://newtab/"],[6,"chrome://newtab/"],[10,"chrome://newtab/"]])
+ console.log("Recovered startup tabs without replacing existing Kumo or navigation.")
 })
