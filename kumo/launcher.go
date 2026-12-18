@@ -48,8 +48,7 @@ func main() {
 		}
 	}
 	if len(args) == defaults {
-		landing := url.URL{Scheme: "file", Path: "/" + filepath.ToSlash(start), Fragment: "kumo-start"}
-		args = append(args, "--new-window", landing.String())
+		args = append(args, "--new-window", "chrome://newtab/")
 	}
 	cmd := exec.Command(engine, args...)
 	cmd.Dir = dir

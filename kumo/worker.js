@@ -9,7 +9,7 @@ async function loadStart(id){
  loading.add(id)
  try{
   const tab=await chrome.tabs.get(id)
-  if(isStart(tab.pendingUrl||tab.url))await chrome.tabs.update(id,{url:target})
+  if(isStart(tab.pendingUrl||tab.url))await chrome.tabs.update(id,{url:'chrome://newtab/'})
  }catch{/* Tab closed during startup. */}
  finally{loading.delete(id)}
 }

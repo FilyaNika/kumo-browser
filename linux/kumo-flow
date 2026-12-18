@@ -14,5 +14,5 @@ if mkdir "$profile/Default" 2>/dev/null; then
 {"NewTabPage":{"FooterVisible":false},"browser":{"theme":{"color_scheme2":2,"is_grayscale2":true}},"toolbar":{"pinned_actions":["kActionShowDownloads","kActionSidePanelShowBookmarks"]}}
 JSON
 fi
-if [[ $# -eq 0 ]]; then set -- --new-window "file://$root/extension/newtab.html#kumo-start"; fi
+if [[ $# -eq 0 ]]; then set -- --new-window "chrome://newtab/"; fi
 exec "$browser" --user-data-dir="$profile" "--load-extension=$root/extension,$root/amoled" --force-dark-mode --class=KumoFlow --no-first-run --no-default-browser-check "$@"

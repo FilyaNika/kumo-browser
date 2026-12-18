@@ -10,6 +10,7 @@ const tabs=[
  {id:7,url:"file:///C:/Kumo%20Browser/extension/newtab.html"},
  {id:8,url:"https://example.org/extension/newtab.html#kumo-start"},
 ]
+tabs.push({id:9,url:tabs[6].url,pendingUrl:"https://example.org/"})
 const updated=[]
 const listener={addListener(){}}
 global.chrome={
@@ -19,6 +20,6 @@ global.chrome={
 }
 require("./worker.js")
 setImmediate(()=>{
- assert.deepEqual(updated,[[0,"chrome-extension://test/newtab.html"],[6,"chrome-extension://test/newtab.html"]])
+ assert.deepEqual(updated,[[0,"chrome://newtab/"],[6,"chrome://newtab/"]])
  console.log("Only local startup pages were replaced.")
 })

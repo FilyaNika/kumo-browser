@@ -4,7 +4,7 @@ fs.cpSync('../chrome','extension',{recursive:true})
 const manifest=JSON.parse(fs.readFileSync('extension/manifest.json'))
 fs.writeFileSync('extension/rules.json',JSON.stringify(require('./rules.cjs')))
 const matches=require('./hosts.json').map(h=>'https://'+h+'/*')
-Object.assign(manifest,{version:'1.10.0',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*','https://geocoding-api.open-meteo.com/*','https://api.open-meteo.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
+Object.assign(manifest,{version:'1.10.1',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*','https://geocoding-api.open-meteo.com/*','https://api.open-meteo.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
  content_scripts:[{matches:['https://www.youtube.com/*','https://music.youtube.com/*','https://open.spotify.com/*','https://soundcloud.com/*'],js:['stream.js'],run_at:'document_idle'},{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
 for(const file of ['weather.js','stream.js','search.css','search.js','bar.js','bar.css','panel.js','tools.js','qrcode.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
 const page='extension/newtab.html'
@@ -37,7 +37,6 @@ replace(" openPanel('Настройки браузера')",` openPanel('Нас�
  panelActions();extraSettings()`)
 js+='\n'+fs.readFileSync('features.js','utf8')
 replace('chrome.declarativeNetRequest.getEnabledRulesets().then','globalThis.chrome?.declarativeNetRequest?.getEnabledRulesets().then')
-js="if(location.protocol==='file:')document.title='Kumo';\n"+js
 // Take prefixes of a deterministic permutation so reduced counts cover the full surface.
 replace('sphere(90,172,mesh)',`function scatter(points){
  let seed=12345

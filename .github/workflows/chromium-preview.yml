@@ -1,7 +1,7 @@
 name: Kumo Chromium Windows preview
 on:
   push:
-    branches: [kumo-181-window, kumo-19-music, kumo-191-home, kumo-110]
+    branches: [kumo-181-window, kumo-19-music, kumo-191-home, kumo-110, kumo-1101-omnibox]
     paths: ['kumo/**', '.github/workflows/chromium-preview.yml']
   workflow_dispatch:
 permissions:
@@ -85,6 +85,9 @@ jobs:
               }
               throw 'Kumo start page missing'
             }
+            Start-Sleep -Milliseconds 950
+            & .\palette.ps1
+            Copy-Item "$env:RUNNER_TEMP\Kumo-Window.png" "$env:RUNNER_TEMP\Home-$round.png"
             $window.CloseMainWindow() | Out-Null
             Start-Sleep 4
             if (!$window.HasExited) {throw 'Still running'}
@@ -93,12 +96,12 @@ jobs:
           if ($LASTEXITCODE) {throw "Installed browser test failed"}
       - uses: actions/upload-artifact@v4
         with:
-          name: Kumo-Window-110
+          name: Kumo-Window-1101
           path: kumo/Kumo-Chromium-Setup-x64.exe
           compression-level: 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Kumo-Window-Check
-          path: ${{ runner.temp }}/Kumo-Window.png
+          path: ${{ runner.temp }}/Home-*.png
           if-no-files-found: warn
