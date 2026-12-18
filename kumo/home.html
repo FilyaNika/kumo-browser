@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" data-kumo-home>
+<meta charset="utf-8">
+<title>Kumo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:white;background:black;font:14px system-ui;color-scheme:dark}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 14px}
+#clock{position:absolute;top:4vh;left:4vw;width:clamp(128px,17vw,265px)}
+main>canvas:first-child{width:min(448px,93vw,47vh)}
+#wave{width:min(900px,98vw);height:min(84px,11vh)}
+form{border:1px solid #343434;border-radius:24px;width:min(648px,94vw);display:flex;align-items:center;height:62px;padding:0 20px;gap:14px}
+form:focus-within{border-color:#888}
+input,button,select{background:black;color:#fff;border:0;font:inherit;cursor:pointer}
+input{cursor:text;outline:0;min-width:0;flex:1;padding-left:14px;border-left:1px solid #333}
+select{max-width:29%;font-weight:600}button{font-size:22px}
+nav{display:flex;gap:clamp(13px,3vw,38px);margin-top:32px}
+a{display:grid;justify-items:center;gap:10px;font-size:12px;color:#fff;text-decoration:none}
+svg{width:49px;height:49px;padding:13px;border:1px solid #303030;border-radius:16px;background:linear-gradient(145deg,#282828,#101010);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+a:hover svg{border-color:#888}
+#pause{position:fixed;right:20px;bottom:18px;border:1px solid #343434;border-radius:50%;width:38px;height:38px;font-size:14px}
+@media(max-height:650px){main{padding:80px 10px 24px}main>canvas:first-child{width:36vh}}
+</style>
+<main>
+<canvas width="1200" height="960" aria-label="Облако Kumo"></canvas>
+<canvas id="wave" width="900" height="100"></canvas>
+<form action="https://www.google.com/search" method="get">
+<select aria-label="Поисковик"><option>Google</option><option>Яндекс</option><option>DuckDuckGo</option><option>Bing</option><option>Brave</option></select>
+<input name="q" placeholder="Поиск" aria-label="Поиск" required autocomplete="off">
+<button aria-label="Искать">→</button>
+</form>
+<nav>
+<a href="https://github.com/"><svg viewBox="0 0 24 24"><path d="M8 21v-3q-6-1-5-8l1-2V4l5 2h6l5-2v4q4 8-4 10v3M8 20q-4 1-6-3"/></svg>GitHub</a>
+<a href="https://www.youtube.com/"><svg viewBox="0 0 24 24"><path d="M5 5h14q3 0 3 7t-3 7H5q-3 0-3-7t3-7M10 9l5 3-5 3Z"/></svg>YouTube</a>
+<a href="https://www.reddit.com/"><svg viewBox="0 0 24 24"><path d="M21 14a9 6 0 1 1-18 0 9 6 0 0 1 18 0M12 8l2-5 5 1M8 13h1m6 0h1m-6 3q2 2 4 0"/></svg>Reddit</a>
+<a href="https://wikipedia.org/"><svg viewBox="0 0 24 24"><path d="M2 5l6 15 7-15M9 5l7 15 6-15"/></svg>Wikipedia</a>
+</nav>
+<canvas id="clock" width="900" height="378"></canvas>
+<button id="pause" aria-label="Пауза">Ⅱ</button>
+</main>
+<script type="module" src="new_tab_page.js"></script>
+</html>
