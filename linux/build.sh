@@ -26,7 +26,7 @@ Terminal=false
 EOF
 cat > "$pkg/DEBIAN/control" <<'EOF'
 Package: kumo-flow
-Version: 1.10.1
+Version: 1.11.0
 Architecture: all
 Depends: chromium (>= 120), bash
 Maintainer: Kumo Flow <FilyaNika@users.noreply.github.com>

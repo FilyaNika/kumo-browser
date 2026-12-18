@@ -4,9 +4,9 @@ fs.cpSync('../chrome','extension',{recursive:true})
 const manifest=JSON.parse(fs.readFileSync('extension/manifest.json'))
 fs.writeFileSync('extension/rules.json',JSON.stringify(require('./rules.cjs')))
 const matches=require('./hosts.json').map(h=>'https://'+h+'/*')
-Object.assign(manifest,{version:'1.10.1',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*','https://geocoding-api.open-meteo.com/*','https://api.open-meteo.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_host_permissions:['<all_urls>'],permissions:['favicon','scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
+Object.assign(manifest,{version:'1.11.0',name:'Kumo Browser',author:'FilyaNika',host_permissions:['https://api.github.com/*','https://geocoding-api.open-meteo.com/*','https://api.open-meteo.com/*'],declarative_net_request:{rule_resources:[{id:'shield',enabled:false,path:'rules.json'}]},optional_permissions:['history'],optional_host_permissions:['<all_urls>'],permissions:['favicon','scripting','alarms','declarativeNetRequest','storage','sidePanel','tabs','bookmarks'],side_panel:{default_path:'panel.html'},action:{default_title:'Kumo Browser'},background:{service_worker:'worker.js'},
  content_scripts:[{matches:['https://www.youtube.com/*','https://music.youtube.com/*','https://open.spotify.com/*','https://soundcloud.com/*'],js:['stream.js'],run_at:'document_idle'},{matches,js:['search.js'],css:['search.css'],run_at:'document_start'}]})
-for(const file of ['weather.js','stream.js','search.css','search.js','bar.js','bar.css','panel.js','tools.js','qrcode.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
+for(const file of ['mono.js','mono-on.js','weather.js','stream.js','search.css','search.js','bar.js','bar.css','panel.js','tools.js','qrcode.js','panel.html','worker.js'])fs.copyFileSync(file,'extension/'+file)
 const page='extension/newtab.html'
 fs.writeFileSync(page,fs.readFileSync(page,'utf8').replace(/<title>[^<]*<\/title>/,'<title>Kumo Browser</title>').replace('</html>','<link rel="stylesheet" href="bar.css"><script src="bar.js"></script><script src="weather.js"></script></html>'))
 let js=fs.readFileSync('extension/nova.js','utf8')
@@ -51,11 +51,6 @@ replace('sphere(58,112,pts)','sphere(58,112,pts);scatter(pts)')
 replace('i<data.length;i+=15','i<Math.min(data.length,(pref.dots||9860)*15);i+=15')
 replace('for(const [x,y] of cells){','for(let i=0;i<Math.min(cells.length,pref.dots||9860);i++){const [x,y]=cells[i]')
 replace('*.00072;draw(phase)','*.00072*(pref.speed||1);draw(phase)')
-replace('if(!pref.plain)ribbon(t)','if(!pref.plain)ribbon(t);musicPulse()')
-replace('motionLabel();animateAgain()','motionLabel();musicPulse();animateAgain()')
-// Initialise audio state before the first draw.
-replace('let bass=0,lastPulse=0','')
-js='let bass=0,lastPulse=0;\n'+js
 replace('if(pref.classic){',`if(!pref.classic&&pref.shape&&pref.shape!=='original'){particleScene(t)}else if(pref.classic){`)
 replace("...tabs.map((t,i)=>['Вкладка '+(i+1)+' · '+(t.url?new URL(t.url).hostname:'Главная'),()=>activate(t.id),'cloud']),","...(palette.list||[]),")
 replace("if(s)choices.push","choices=choices.slice(0,60);if(s)choices.push")

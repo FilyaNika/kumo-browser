@@ -9,6 +9,7 @@
  let city=read('weatherCity'),sample=read('weatherSample'),busy=false,lastAttempt=0
  function paint(){
   const data=city&&sample?.key===city.key?sample:null
+  ambient.weather(data&&Date.now()-data.at<7200000?data:null)
   const code=data?.code
   const snowy=(code>=71&&code<=77)||code===85||code===86
   const icon=code===0?sun:snowy?snow:code>=51?rain:cloud
@@ -38,9 +39,9 @@
   if(!city||busy||document.hidden||(!force&&(Date.now()-lastAttempt<300000||(sample?.key===city.key&&Date.now()-sample.at<1800000))))return paint()
   const current=city;lastAttempt=Date.now();busy=true;paint()
   try{
-   const {current:v}=await request('https://api.open-meteo.com/v1/forecast?latitude='+current.lat+'&longitude='+current.lon+'&current=temperature_2m,weather_code')
+   const {current:v}=await request('https://api.open-meteo.com/v1/forecast?latitude='+current.lat+'&longitude='+current.lon+'&current=temperature_2m,weather_code,wind_speed_10m')
    if(city?.key===current.key&&Number.isFinite(v?.temperature_2m)&&Number.isFinite(v.weather_code)){
-    sample={key:current.key,temp:v.temperature_2m,code:v.weather_code,at:Date.now()}
+    sample={key:current.key,temp:v.temperature_2m,code:v.weather_code,wind:v.wind_speed_10m,at:Date.now()}
     localStorage.weatherSample=JSON.stringify(sample)
    }
   }catch{}finally{busy=false;paint();if(city&&city.key!==current.key)update(true)}

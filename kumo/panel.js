@@ -131,6 +131,54 @@ async function refresh(){
 new MutationObserver(refresh).observe($('#player'),{attributes:true,attributeFilter:['hidden']})
 document.addEventListener('visibilitychange',refresh)
 setInterval(refresh,950);refresh()
-// Synthetic pulse follows playback state. Kumo never captures streaming audio.
-setInterval(()=>{if(playing&&!document.hidden&&!$('#player').hidden)beats.postMessage(.48*(1+Math.cos(performance.now()*Math.PI/300)))},80)
+// Capture is user-selected and lasts only while this panel is alive.
+const visual=document.createElement('button'),hint=document.createElement('p')
+visual.id='visualizer';visual.className='tool';visual.textContent='Облако под музыку'
+hint.setAttribute('role','status')
+$('#help').after(visual,hint)
+let session
+function stop(){
+ if(!session)return
+ const {stream,ctx,job}=session
+ session=null;clearInterval(job);stream.getTracks().forEach(t=>t.stop())
+ ctx.close();beats.postMessage({low:0,high:0})
+ visual.textContent='Облако под музыку';hint.textContent=''
+}
+visual.onclick=async()=>{
+ if(session)return stop()
+ visual.disabled=true
+ let stream,ctx
+ try{
+  stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:{suppressLocalAudioPlayback:false},systemAudio:'exclude',selfBrowserSurface:'exclude'})
+  const video=stream.getVideoTracks()[0]
+  if(video?.getSettings().displaySurface!=='browser'||!stream.getAudioTracks().length)throw Error()
+  video.stop()
+  ctx=new AudioContext()
+  session={stream,ctx}
+  const fft=ctx.createAnalyser()
+  fft.fftSize=2048;fft.smoothingTimeConstant=.65
+  ctx.createMediaStreamSource(stream).connect(fft)
+  const data=new Uint8Array(fft.frequencyBinCount)
+  const bin=hz=>Math.round(hz*fft.fftSize/ctx.sampleRate)
+  function band(from,to){
+   let sum=0
+   for(let i=from;i<to;i++)sum+=data[i]*data[i]
+   return Math.sqrt(sum/(to-from))/255
+  }
+  stream.getAudioTracks()[0].onended=stop
+  await ctx.resume()
+  if(!session)return
+  session.job=setInterval(()=>{
+   fft.getByteFrequencyData(data)
+   beats.postMessage({low:band(bin(40),bin(190)),high:band(bin(3500),bin(10000))})
+  },50)
+  visual.textContent='Отключить визуализатор'
+  hint.textContent='Анализ звука включён. Оставьте панель открытой.'
+ }catch{
+  if(session)stop()
+  else{stream?.getTracks().forEach(t=>t.stop());ctx?.close()}
+  hint.textContent='Выберите вкладку и включите передачу звука.'
+ }finally{visual.disabled=false}
+}
+addEventListener('pagehide',stop)
 })()

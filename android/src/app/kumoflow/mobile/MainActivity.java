@@ -21,9 +21,9 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> images;
     private int zoom=100;
     private String themeScript;
-    private boolean unified=true;
+    private boolean unified=true, allSites=false;
     private void theme(WebView page){
-        page.evaluateJavascript(themeScript+"("+unified+")",null);
+        page.evaluateJavascript(themeScript+"("+unified+","+allSites+")",null);
     }
     // Keep the privileged menu offline. Only these two forecast endpoints are allowed.
     private void weather(int key,String address){
@@ -167,6 +167,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         if(state!=null&&state.getString("capture")!=null)capture=Uri.parse(state.getString("capture"));
         try{zoom=new JSONObject(getPreferences(0).getString("prefs","{}")).optInt("zoom",100);}catch(JSONException ignored){}
+        try{allSites=new JSONObject(getPreferences(0).getString("prefs","{}")).optBoolean("allSites",false);}catch(JSONException ignored){}
         try{unified=new JSONObject(getPreferences(0).getString("prefs","{}")).optBoolean("unified",true);}catch(JSONException ignored){}
         try(InputStream input=getAssets().open("theme.js");Scanner scanner=new Scanner(input,"UTF-8")){
             themeScript=scanner.useDelimiter("\\A").next();
@@ -296,6 +297,7 @@ public final class MainActivity extends Activity {
                 break;
             case "options":
                 try{zoom=Math.min(200,Math.max(75,new JSONObject(url).getInt("zoom")));}catch(JSONException ignored){}
+                try{allSites=new JSONObject(url).optBoolean("allSites",false);}catch(JSONException ignored){}
                 try{unified=new JSONObject(url).optBoolean("unified",true);}catch(JSONException ignored){}
                 for(WebView page:pages.values()){page.getSettings().setTextZoom(zoom);theme(page);}
                 break;

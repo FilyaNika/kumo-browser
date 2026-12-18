@@ -1,0 +1,16 @@
+#clock{cursor:pointer;pointer-events:auto;z-index:2}
+#clock:focus-visible,#pen:focus-visible{outline:1px solid #999;outline-offset:5px}
+#pen{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;border:1px solid #333;color:#eee;background:#080808}
+#pen svg{width:17px;height:17px}
+#scratch[open]{display:flex;flex-direction:column;position:fixed;inset:12px 12px 12px auto;margin:0;width:min(360px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;padding:20px;gap:14px;background:#101012ee!important;backdrop-filter:blur(20px);border:1px solid #343438;border-radius:22px;color:white;animation:openPad .22s ease-out}
+#scratch::backdrop{background:#0005}
+#scratch header{position:static;display:flex!important;justify-content:space-between;background:transparent!important;align-items:center;padding:0;height:40px}
+#scratch b{display:block;font:600 19px monospace;letter-spacing:1px}
+#scratch header button{font-size:23px}
+#scratch textarea{resize:none;flex:1;background:transparent;color:#fff;outline:none;border:none;line-height:28px;font:16px/28px ui-monospace,monospace;background-image:radial-gradient(#ffffff15 .8px,transparent 1px);background-size:14px 28px;background-position:0 12px}
+#scratch small{color:#aaa}
+#snowDots{position:absolute;pointer-events:none;overflow:hidden}
+#snowDots i{position:absolute;top:56%;height:2px;width:2px;border-radius:50%;background:#fff;animation:snowfall linear infinite}
+@keyframes snowfall{0%{opacity:0}40%{opacity:.75}100%{opacity:0;top:100%;transform:translateX(15px)}}
+@keyframes openPad{from{transform:translateX(32px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#scratch[open]{animation:none}#snowDots{display:none}}

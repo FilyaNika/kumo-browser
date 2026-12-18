@@ -205,6 +205,7 @@ function createGPU(){
  attribute vec3 pos;
  attribute vec2 folds;
  uniform float t;
+ uniform vec2 cursor;
  varying lowp float brightness;
  void main(){
   float x=pos.x,y=pos.y,z=pos.z;
@@ -216,6 +217,8 @@ function createGPU(){
   float ry=cos(b)*p.y-sin(b)*rz,d=sin(b)*p.y+cos(b)*rz;
   float l=clamp(4.+3.45*d-1.1*ry+1.35*swell+.4*sin(.63*t),0.,9.);
   gl_Position=vec4(vec2(rx*.57667,-ry*.69375)/(1.-d*.115),0.,1.);
+  vec2 delta=gl_Position.xy-cursor;
+  gl_Position.xy+=delta*.63*max(0.,1.-dot(delta,delta)*11.);
   gl_PointSize=2.65+l*.225;
   brightness=.19+l*.081;
  }`)
@@ -236,10 +239,10 @@ function createGPU(){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,20,offset)
  }
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
- const clock=gl.getUniformLocation(program,'t')
+ const clock=gl.getUniformLocation(program,'t'),cursor=gl.getUniformLocation(program,'cursor')
  surface.setAttribute('role','img');surface.setAttribute('aria-label',canvas.getAttribute('aria-label'))
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;if(surface.isConnected)surface.replaceWith(canvas);draw(phase)})
- return {surface,paint(t){gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(clock,t);gl.drawArrays(gl.POINTS,0,mesh.length)}}
+ return {surface,paint(t){gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(clock,t);gl.uniform2f(cursor,ambient.x,ambient.y);gl.drawArrays(gl.POINTS,0,mesh.length)}}
 }
 try{gpu=createGPU()}catch(e){console.warn('Canvas fallback',e)}
 // CPU fallback. A reusable luminance buffer replaces thousands of drawImage calls.
@@ -265,7 +268,12 @@ function software(t){
   const r=1+.184*h+.115*(data[i+5]*C1+data[i+6]*S1)+.07*(data[i+8]*C2+data[i+7]*S2)
   const X=x*r+.1*(data[i+9]*C3+data[i+10]*S3),Y=y*r+.12*(x*x-z*z)*q+.085*(data[i+11]*m+data[i+12]*n),Z=z*r+.12*(data[i+14]*C4-data[i+13]*S4)
   const rx=cs*X+sn*Z,rz=cs*Z-sn*X,ry=cb*Y-sb*rz,d=sb*Y+cb*rz
-  const u=250+144*rx/(1-d*.115),v=200+139*ry/(1-d*.115)
+  let u=250+144*rx/(1-d*.115),v=200+139*ry/(1-d*.115)
+  if(ambient.x<1.3){
+   const dx=u-250*(1+ambient.x),dy=v-200*(1-ambient.y)
+   const f=.63*Math.max(0,1-(dx*dx+dy*dy)/4500)
+   u+=dx*f;v+=dy*f
+  }
   const ix=Math.floor(u),iy=Math.floor(v)
   if(ix<2||ix>497||iy<2||iy>397)continue
   const light=Math.max(50,Math.min(255,131+72*d-23*ry+28*h))
@@ -296,7 +304,7 @@ function ribbon(t){
   wc.beginPath()
   for(let i=0;i<=75;i++){
    const x=i/75,d=Math.sin(x*Math.PI)
-   const y=55+d*(17*Math.sin(x*9.1-1.07*t+k*1.7)+8*Math.cos(x*15.3+t*.72-k*2.7)+9*Math.sin(x*5+t*.56+k*2)+(k-.5)*12)
+   const y=55+d*(1+.35*ambient.low)*(ambient.high*6*Math.sin(x*55+3*t)+17*Math.sin(x*9.1-1.07*t+k*1.7)+8*Math.cos(x*15.3+t*.72-k*2.7)+9*Math.sin(x*5+t*.56+k*2)+(k-.5)*12)
    if(i)wc.lineTo(i*12,y);else wc.moveTo(0,y)
   }
   wc.globalAlpha=row===0?.85:row===9?.45:.095
@@ -315,6 +323,7 @@ function draw(t){
   sculpture(t)
  }
  if(!pref.plain)ribbon(t)
+ ambient.paint(gpu?.surface.isConnected?gpu.surface:canvas,t)
 }
 
 function animateAgain(){
@@ -326,7 +335,7 @@ function frame(now){
 
  if(!previous)previous=now
  if(now-previous>=(gpu&&!pref.classic?15:31)){
-  if(!pref.paused&&!modal.open&&!$('main').hidden&&!document.hidden){phase+=Math.min(100,now-previous)*.00072;draw(phase)}
+  if(!pref.paused&&!modal.open&&!$('main').hidden&&!document.hidden){phase+=ambient.step(now)*Math.min(100,now-previous)*.00072;draw(phase)}
   previous=now
  }
  requestAnimationFrame(frame)
@@ -486,6 +495,7 @@ function browserSettings(){
   option('Режим ИИ во внешнем браузере',()=>send('externalAI',0,$('#q').value.trim()),'spark')
   option('Музыка',musicServices)
   option('Загрузки',()=>send('downloads'))
+  option('Монохром всех сайтов · '+(pref.allSites?'Вкл':'Выкл'),()=>{pref.allSites=!pref.allSites;sync()})
   option('Единая тема поиска · '+(pref.unified===false?'Выкл':'AMOLED'),()=>{pref.unified=pref.unified===false;sync()})
   option('О приложении',()=>send('about'),'cloud')
  }
@@ -494,7 +504,7 @@ function browserSettings(){
   openPanel('Поиск по умолчанию')
   for(const name of Object.keys(engines))option(name+(name===pref.engine?'  ✓':''),()=>{select(name);browserSettings()})
  },'search')
- const sync=()=>{save();send('options',0,JSON.stringify({unified:pref.unified!==false,autoPip:pref.autoPip!==false,zoom:pref.zoom||100}));browserSettings()}
+ const sync=()=>{save();send('options',0,JSON.stringify({allSites:!!pref.allSites,unified:pref.unified!==false,autoPip:pref.autoPip!==false,zoom:pref.zoom||100}));browserSettings()}
  if(native){
   if(!mobileClient)option('Мини-плеер YouTube · '+(pref.autoPip===false?'Выкл':'Авто'),()=>{pref.autoPip=pref.autoPip===false;sync()},'pip')
   option((mobileClient?'Размер текста':'Масштаб страниц')+' · '+(pref.zoom||100)+'%',()=>{
@@ -525,7 +535,9 @@ function settings(){
 }
 function entries(){
  return [
- ['Новая вкладка',add,'plus'],['Настройки браузера',browserSettings,'sliders'],['Оформление',settings,'sliders'],['Быстрый доступ',manage,'star'],
+ ['Новая вкладка',add,'plus'],['Блокнот',()=>ambient.notes(),'star'],
+ ['Таймер · 25 минут',()=>{dismiss();$('#clock').click()},'focus'],
+ [pref.paused?'Включить анимацию':'Пауза анимации',()=>{dismiss();toggleMotion()},'play'],['Настройки браузера',browserSettings,'sliders'],['Оформление',settings,'sliders'],['Быстрый доступ',manage,'star'],
  ['Закладки',()=>show('marks'),'star'],['История',()=>show('history'),'reload'],
  [pref.quiet?'Вернуть панели':'Фокус',focusMode,'focus'],
  ...tabs.map((t,i)=>['Вкладка '+(i+1)+' · '+(t.url?new URL(t.url).hostname:'Главная'),()=>activate(t.id),'cloud']),
@@ -576,13 +588,17 @@ const glyphs=[
 [14,17,17,14,17,17,14],[14,17,17,15,1,1,14]]
 function clockText(d){
  const two=v=>String(v).padStart(2,'0')
+ const left=ambient.remaining()
+ if(left)return [two(Math.floor(left/60))+':'+two(left%60),two(d.getHours())+'.'+two(d.getMinutes())]
  return [two(d.getHours())+':'+two(d.getMinutes()),two(d.getDate())+'.'+two(d.getMonth()+1)+'.'+d.getFullYear()]
 }
 let stamp=''
 function tick(){
  const [hh,dd]=clockText(new Date()),el=$('#clock'),ctx=el.getContext('2d')
  if(stamp===hh+dd)return
- stamp=hh+dd;el.title=hh+' · '+dd;el.setAttribute('aria-label',el.title)
+ if(!ambient.remaining()&&ambient.end){ambient.end=0;notice('25 минут прошли. Пора сделать перерыв')}
+ el.setAttribute('aria-pressed',String(!!ambient.remaining()))
+ stamp=hh+dd;el.title=hh+' · '+(ambient.remaining()?'Остановить таймер':'Таймер на 25 минут');el.setAttribute('aria-label',el.title)
  ctx.setTransform(3,0,0,3,0,0);ctx.clearRect(0,0,300,126)
  function dots(str,y,pitch,color){
   let x=0;ctx.fillStyle=color;ctx.beginPath()
@@ -599,6 +615,7 @@ function tick(){
  dots(hh,0,11.8,'#fafafa');dots(dd,87,5.55,'#acacb4')
 }
 window.mobileBack=()=>{
+ if($('#scratch')?.open){$('#scratch').close();return true}
  if(modal.open)dismiss()
  else if(!panel.hidden)hide()
  else if(!$('#list').hidden)$('#list').hidden=true

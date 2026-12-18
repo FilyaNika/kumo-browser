@@ -205,3 +205,20 @@ async function showQR(tab,box){
 helper.append(qrBox)
 chrome.tabs.onActivated.addListener(()=>qrBox.replaceChildren())
 chrome.tabs.onUpdated.addListener((id,changes,t)=>{if(changes.url&&t.active)qrBox.replaceChildren()})
+
+// Opt in for ordinary HTTP(S) pages. Browser-internal pages stay untouched.
+const monoId='kumo-monochrome'
+const monoLabel=on=>'Монохром всех сайтов · '+(on?'Вкл':'Выкл')
+const monoButton=tool(monoLabel(false),async b=>{
+ const on=!(await chrome.scripting.getRegisteredContentScripts({ids:[monoId]})).length
+ const matches=['https://*/*','http://*/*']
+ if(on){
+  if(!await chrome.permissions.request({origins:matches}))throw Error('Для монохрома нужен доступ к сайтам')
+  await chrome.scripting.registerContentScripts([{id:monoId,matches,js:['mono.js','mono-on.js'],runAt:'document_idle'}])
+ }else await chrome.scripting.unregisterContentScripts({ids:[monoId]})
+ b.textContent=monoLabel(on)
+ const open=await chrome.tabs.query({url:matches})
+ const runs=await Promise.allSettled(open.filter(t=>!t.discarded).map(t=>chrome.scripting.executeScript({target:{tabId:t.id},func:kumoMono,args:[on]})))
+ if(runs.some(r=>r.status==='rejected'))statusLine.textContent='На некоторых защищённых страницах изменение темы недоступно'
+})
+chrome.scripting.getRegisteredContentScripts({ids:[monoId]}).then(r=>monoButton.textContent=monoLabel(!!r.length))

@@ -155,7 +155,7 @@ chrome.declarativeNetRequest.getEnabledRulesets().then(async ids=>{
 function cloudPanel(){
  openPanel('Облако')
  option('Форма и текст',shapes,'cloud')
- option('Пульс при воспроизведении · '+(pref.pulse?'Вкл':'Выкл'),()=>{pref.pulse=!pref.pulse;save();cloudPanel()},'play')
+ option('Пульс при воспроизведении · '+(pref.pulse!==false?'Вкл':'Выкл'),()=>{pref.pulse=pref.pulse===false;save();cloudPanel()},'play')
  for(const [k,label,min,max,step] of [['dots','Лимит точек',500,9860,10],['speed','Скорость',.1,3,.1]]){
   const input=field(label,'','range')
   input.min=min;input.max=max;input.step=step;input.value=pref[k]??(k==='speed'?1:9860)
@@ -167,12 +167,8 @@ function cloudPanel(){
  option('Готово',()=>{save();dismiss()},'right')
 }
 const beats=new BroadcastChannel('kumo-beat')
-let bass=0,lastPulse=0
-beats.onmessage=e=>{if(!document.hidden){bass=Number(e.data)||0;lastPulse=performance.now()}}
-function musicPulse(){
- const node=gpu?.surface.isConnected?gpu.surface:canvas
- const level=pref.pulse&&!pref.paused&&performance.now()-lastPulse<240?bass:0
- node.style.scale=level?String(1+.12*level):''
+beats.onmessage=e=>{
+ if(!document.hidden)ambient.audio(Number(e.data.low)||0,Number(e.data.high)||0)
 }
 function shapes(){
  openPanel('Форма облака')
@@ -224,6 +220,13 @@ async function palette(){
   }
  }
  walk(marks)
+ if(await chrome.permissions.contains({permissions:['history']})){
+  const history=await chrome.history.search({text:find.value.trim(),startTime:0,maxResults:160})
+  for(const item of history)if(/^https?:\/\//i.test(item.url))list.push(['История · '+(item.title||'')+' '+item.url,()=>go(item.url),'reload'])
+ }else list.unshift(['Подключить историю Chromium',async()=>{
+  if(await chrome.permissions.request({permissions:['history']}))palette()
+  else notice('Доступ к истории не предоставлен')
+ },'reload'])
  palette.list=list
  if(modal.open&&!find.hidden)results()
 }

@@ -15,6 +15,7 @@ async function run(){
   await p.goto('chrome://newtab/')
   console.log('New tab',await p.title(),await p.evaluate(()=>location.protocol))
   await require('./test-icons.cjs')(p)
+  await require('../kumo/test-ambient.cjs')(p)
   assert.equal(await p.locator('#kumo-tools').count(),0)
   assert.equal(await p.locator('#search .field').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)')
   try{require('child_process').execFileSync('powershell.exe',['-NoProfile','-File','palette.ps1'],{stdio:'inherit'})}catch{console.log('Palette check unavailable')}
