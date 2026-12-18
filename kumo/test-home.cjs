@@ -15,6 +15,9 @@ async function run(){
    await p.waitForSelector('html[data-kumo-home][data-ready=true]',{timeout:8000})
    assert.equal(await p.title(),'Kumo')
    assert(await p.evaluate(()=>document.querySelector('#clock').getContext('2d').getImageData(0,0,900,378).data.some(x=>x)))
+   if(url==='chrome://newtab/'&&process.env.GITHUB_ACTIONS==='true'){
+    await p.screenshot({path:path.join(process.env.RUNNER_TEMP,'Home-built-in.png')})
+   }
    await p.click('#pause')
    await p.click('#pause')
   }

@@ -66,7 +66,23 @@ jobs:
           if ($lnk.TargetPath -ne "$dest\Kumo Browser.exe" -or $lnk.Arguments -or !(Test-Path "$dest\extension\manifest.json")) {throw 'Invalid installation'}
           Write-Host "Shortcut OK $($lnk.TargetPath) $($lnk.Arguments)"
           if (!(Test-Path "$dest\Kumo Browser.exe")) {throw 'Missing launcher'}
-          foreach ($round in 1,2) {
+          foreach ($round in 1,2,3) {
+            if ($round -eq 3) {
+              Move-Item "$env:LOCALAPPDATA\KumoFlowChromium\Profile" "$env:RUNNER_TEMP\clean-profile"
+              curl.exe -fLsS --retry 2 -o old.exe https://github.com/FilyaNika/kumo-browser/releases/download/v1.11.0/Kumo-Chromium-Setup-x64.exe
+              if ((Get-FileHash old.exe).Hash -ne '2592fe5cb7492b1270be12ad2a2e81eac22400c7592b82ed4090b25d5d524b49') {throw 'Unexpected previous installer'}
+              $old = Start-Process .\old.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+              if ($old.ExitCode -ne 0) {throw 'Previous version install failed'}
+              Start-Process "$desktop\Kumo Browser.lnk"
+              Start-Sleep 6
+              $prior = Get-Process chrome | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq "$dest\Chrome-bin\chrome.exe" } | Select-Object -First 1
+              if (!$prior) {throw 'Previous version did not start'}
+              Write-Host "Previous version $($prior.MainWindowTitle)"
+              $prior.CloseMainWindow() | Out-Null
+              Start-Sleep 5
+              $upgrade = Start-Process .\Kumo-Chromium-Setup-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+              if ($upgrade.ExitCode -ne 0) {throw 'Upgrade failed'}
+            }
             Start-Process "$desktop\Kumo Browser.lnk"
             $seen = ''
             $until = (Get-Date).AddSeconds(18)

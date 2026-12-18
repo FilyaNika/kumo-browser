@@ -1,18 +1,26 @@
 chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true})
 
-// Redirect only the branded local launch page. Never replace restored tabs.
+// Migrate only old Kumo launch URLs. Ordinary web pages are never replaced.
 const target=chrome.runtime.getURL('newtab.html')
 const isStart=url=>/^file:\/\/\/.*\/(?:Kumo-Start|extension\/newtab)\.html#kumo-start$/i.test(url||'')
-const loading=new Set()
+const loading=new Set(),recovered=new Set()
+const builtIn=tab=>tab.active&&!tab.pendingUrl&&tab.title==='Kumo'&&
+ ['chrome://newtab/','chrome://new-tab-page/','chrome://new-tab-page-third-party/'].includes(tab.url)
 // Chromium can create the first tab before registering chrome_url_overrides.
 const needsHome=tab=>isStart(tab.pendingUrl||tab.url)||
- (tab.active&&!tab.pendingUrl&&tab.url==='chrome://newtab/'&&tab.title!=='Kumo Browser')
+ builtIn(tab)||(tab.active&&!tab.pendingUrl&&tab.url==='chrome://newtab/'&&tab.title!=='Kumo Browser')
 async function loadStart(id){
  if(loading.has(id))return
  loading.add(id)
  try{
   const tab=await chrome.tabs.get(id)
-  if(needsHome(tab))await chrome.tabs.update(id,{url:'chrome://newtab/'})
+  if(!needsHome(tab))return
+  // Only retry a finished built-in page once. Keep it usable if the override is disabled.
+  if(builtIn(tab)){
+   if(recovered.has(id))return
+   recovered.add(id)
+  }
+  await chrome.tabs.update(id,{url:'chrome://newtab/'})
  }catch{/* Tab closed during startup. */}
  finally{loading.delete(id)}
 }
@@ -22,8 +30,10 @@ async function recover(startup=false){
 chrome.runtime.onInstalled.addListener(()=>recover(true))
 chrome.runtime.onStartup.addListener(()=>recover(true))
 chrome.tabs.onUpdated.addListener((id,change,tab)=>{
- if(isStart(change.url||tab?.url))loadStart(id)
+ if(change.url&&/^https?:/.test(change.url))recovered.delete(id)
+ if(isStart(change.url||tab?.url)||(change.status==='complete'&&tab&&builtIn(tab)))loadStart(id)
 })
+chrome.tabs.onRemoved.addListener(id=>recovered.delete(id))
 recover()
 chrome.commands?.onCommand.addListener(name=>{
  if(name==='palette')chrome.tabs.create({url:target+'#palette'})
