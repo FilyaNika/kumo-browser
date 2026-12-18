@@ -6,7 +6,7 @@ const delay = require('node:timers/promises').setTimeout
 const root = process.env.RUNNER_TEMP + '/shortcut-test'
 fs.mkdirSync(root, {recursive:true})
 const wrapper = root + '/test-chromium'
-fs.writeFileSync(wrapper, '#!/bin/sh\nexec "$TEST_ENGINE" --remote-debugging-port=0 "$@"\n', {mode:0o700})
+fs.writeFileSync(wrapper, '#!/bin/sh\nexec "$TEST_ENGINE" --no-sandbox --remote-debugging-port=0 "$@"\n', {mode:0o700})
 async function run(){
  const portFile = root + '/kumo-flow/DevToolsActivePort'
  fs.rmSync(portFile,{force:true})
