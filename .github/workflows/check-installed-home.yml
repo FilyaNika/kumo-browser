@@ -1,0 +1,39 @@
+name: Check installed Kumo 1.11.1 in Russian
+on:
+  push:
+    branches: [kumo-check-ru]
+    paths: ['.github/workflows/check-installed-home.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  installed:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50289259981
+          name: Kumo-Native-Home
+      - name: Check installer and resources
+        shell: pwsh
+        run: |
+          $dest = "$env:RUNNER_TEMP\Programs\Kumo Flow Chromium"
+          if ((Get-FileHash .\Kumo-Chromium-Setup-x64.exe).Hash -ne 'b8582c26b14f9d6d9c21907a41260ca4a70760b2b6925edc6282929fb3d7f692') {throw 'Wrong build'}
+          $proc = Start-Process .\Kumo-Chromium-Setup-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) {throw 'Install failed'}
+          if ((Get-FileHash "$dest\Chrome-bin\159.0.8154.59\resources.pak").Hash -ne '853b49b7e4556540646084334df4ff095b6b5c83ae12b79a657c17506806c3ab') {throw 'Wrong resources'}
+          npm install --prefix kumo --no-save --ignore-scripts playwright-core@1.56.1
+          if ($LASTEXITCODE) {throw 'Playwright failed'}
+          $env:KUMO_TEST_RU = 'true'
+          node kumo/test-home.cjs "$dest"
+          if ($LASTEXITCODE) {throw 'Russian WebUI failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Kumo-Russian
+          path: ${{ runner.temp }}/Home-*.png

@@ -3,7 +3,7 @@ const path=require('node:path'), assert=require('node:assert/strict')
 async function run(){
  const c=await chromium.launchPersistentContext('',{
   executablePath:path.resolve(process.argv[2],'Chrome-bin/chrome.exe'),
-  headless:false,chromiumSandbox:true,args:['--disable-extensions','--no-first-run']
+  headless:false,chromiumSandbox:true,args:[...(process.env.KUMO_TEST_RU?['--lang=ru','--accept-lang=ru-RU,ru']:[]),'--disable-extensions','--no-first-run']
  })
  try{
   const p=c.pages()[0]||await c.newPage()
@@ -20,9 +20,10 @@ async function run(){
    })
    observer.observe(document,{childList:true})
   })
-  for(const url of ['chrome://newtab/','chrome://new-tab-page-third-party/']){
+  for(const url of ['chrome://newtab/','chrome://new-tab-page/','chrome://new-tab-page-third-party/']){
    await p.goto(url)
    console.log('Built-in page',p.url(),await p.title())
+   if(process.env.KUMO_TEST_RU){const lang=await p.evaluate(()=>navigator.language);console.log("Locale",lang);assert.match(lang,/^ru/i)}
    await p.waitForSelector('html[data-kumo-home][data-ready=true]',{timeout:8000})
    assert.equal(await p.title(),'Kumo')
    assert.equal(await p.evaluate(()=>window.firstRoot),true)
