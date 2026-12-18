@@ -1,5 +1,6 @@
 const fs=require('node:fs')
 let html=fs.readFileSync('assets/start.html','utf8')
+html=html.replace('function pins(){',()=>fs.readFileSync('../chrome/site-icons.js','utf8')+'\nfunction pins(){')
 let css=fs.readFileSync('../kumo/bar.css','utf8')
 css=css.slice(css.indexOf('#weather{'))
 let weather=fs.readFileSync('../kumo/weather.js','utf8')

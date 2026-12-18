@@ -17,6 +17,7 @@ import org.json.*;
 
 public final class MainActivity extends Activity {
     private WebView ui, current;
+    private final SiteIcons siteIcons = new SiteIcons();
     private ValueCallback<Uri[]> images;
     private int zoom=100;
     private String themeScript;
@@ -264,6 +265,11 @@ public final class MainActivity extends Activity {
         if(isFinishing()||isDestroyed())return;
         WebView v=pages.get(id);
         switch(cmd){
+            case "siteIcon":
+                siteIcons.request(url,data->runOnUiThread(()->{
+                    if(!isDestroyed()&&!isFinishing())ui.evaluateJavascript("window.receiveSiteIcon("+id+","+JSONObject.quote(data)+")",null);
+                }));
+                break;
             case "weather":weather(id,url);break;
             case "share":shareLink(v);break;
             case "stream":
@@ -321,6 +327,6 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(ui!=null)ui.onResume();if(current!=null)current.onResume();}
     @Override protected void onDestroy(){
 
-        root.removeAllViews();for(WebView w:pages.values())w.destroy();pages.clear();ui.destroy();super.onDestroy();
+        siteIcons.close();root.removeAllViews();for(WebView w:pages.values())w.destroy();pages.clear();ui.destroy();super.onDestroy();
     }
 }

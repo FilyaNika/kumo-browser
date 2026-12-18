@@ -12,6 +12,7 @@ async function run(){
   p.on('pageerror',e=>console.log('Page error',e.message))
   await p.goto('chrome://newtab/')
   console.log('New tab',await p.title(),await p.evaluate(()=>location.protocol))
+  await require('../kumo/test-icons.cjs')(p)
   assert.equal(await p.locator('#kumo-tools').count(),0)
   assert.equal(await p.locator('#search .field').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)')
   await p.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[{name:'Казань',id:1,country:'Россия',latitude:55.8,longitude:49.1}]}}))

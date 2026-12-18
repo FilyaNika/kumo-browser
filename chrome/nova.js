@@ -289,7 +289,7 @@ function pins(){
  pref.pins.forEach(([label,u],i)=>{
   let k=['GitHub','YouTube','Wikipedia','Reddit'].find(k=>new URL(u).hostname.replace(/^www\./,'')===k.toLowerCase()+(k==='Wikipedia'?'.org':'.com'))
   let b=button('#links',label,()=>go(u),k)
-  if(!k){let s=document.createElement('strong');s.textContent=Array.from(label)[0].toUpperCase();b.prepend(s)}
+  if(!k)siteIcon(b,label,u)
   b.title=label;b.oncontextmenu=e=>{e.preventDefault();edit(i)}
  })
  button('#links','Добавить',()=>edit(pref.pins.length),'plus')
